@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
-  Coffee,
   Flame,
   GraduationCap,
   History,
@@ -46,7 +45,7 @@ import {
 } from "@/store/timer-store";
 import { createSession, deleteSession } from "@/lib/repo";
 import { daySeries, heatmap } from "@/lib/analytics";
-import { dateKey, lastNDays, todayKey } from "@/lib/dates";
+import { lastNDays, todayKey } from "@/lib/dates";
 import type { SessionKind } from "@/lib/types";
 import { formatMinutes, formatSeconds, cn } from "@/lib/utils";
 import { ActivityHeatmap } from "@/components/charts/heatmap";
@@ -650,7 +649,6 @@ export function FocusView() {
       </Card>
 
       {dialog}
-      <span className="hidden">{dateKey(new Date())}</span>
     </div>
   );
 }
@@ -751,5 +749,3 @@ function playChime(enabled: boolean) {
     /* audio unavailable */
   }
 }
-
-export { Coffee };

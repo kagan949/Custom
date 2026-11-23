@@ -31,7 +31,7 @@ import { TaskDialog } from "@/components/forms/task-dialog";
 import { useConfirm } from "./confirm-dialog";
 import { createTask, deleteTask, moveTask, toggleTask, updateTask } from "@/lib/repo";
 import { useCategories, useGoals } from "@/hooks/use-data";
-import { dateKey, parseKey, relativeDayLabel, todayKey, weekKey } from "@/lib/dates";
+import { dateKey, parseKey, relativeDayLabel, todayKey } from "@/lib/dates";
 import type { Task } from "@/lib/types";
 import { cn, formatMinutes } from "@/lib/utils";
 
@@ -273,5 +273,3 @@ export function TaskGroup({
     </div>
   );
 }
-
-export { weekKey };

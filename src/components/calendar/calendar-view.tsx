@@ -2,16 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  addMonths,
-  addWeeks,
-  eachDayOfInterval,
-  endOfWeek,
-  format,
-  isSameMonth,
-  isToday,
-  startOfWeek,
-} from "date-fns";
+import { addMonths, addWeeks, eachDayOfInterval, endOfWeek, format, isSameMonth, isToday, startOfWeek } from "date-fns";
 import {
   CalendarDays,
   ChevronLeft,
@@ -24,7 +15,6 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/page-header";
 import { TaskRow } from "@/components/shared/task-row";
@@ -392,7 +382,6 @@ export function CalendarView() {
       </div>
 
       <TaskDialog open={taskDialog} onOpenChange={setTaskDialog} defaults={{ date: selected }} />
-      <span className="hidden">{endOfWeek(cursor, WEEK_OPTS).toISOString()}</span>
     </div>
   );
 }
@@ -405,5 +394,3 @@ function Row({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
-
-export { Badge };

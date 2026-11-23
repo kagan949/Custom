@@ -36,7 +36,7 @@ import {
   weekBuckets,
 } from "@/lib/analytics";
 import { computeGoalProgress } from "@/lib/repo";
-import { monthKey, monthRange, parseKey, yearKey, yearRange } from "@/lib/dates";
+import { monthRange, yearKey, yearRange } from "@/lib/dates";
 import { formatMinutes, pct } from "@/lib/utils";
 
 export function YearlyView() {
@@ -262,18 +262,16 @@ export function YearlyView() {
         defaultHorizon="yearly"
       />
       <p className="text-center text-[11.5px] text-muted-foreground">
-        Tip: yearly goals inherit progress from their stages, metric values and linked tasks — no manual
-        bookkeeping. {" "}
+        Yearly goals inherit progress from their stages, metric values and linked tasks — no manual
+        bookkeeping.{" "}
         <button
           type="button"
           className="text-accent hover:underline"
           onClick={() => openQuickAdd("goal")}
         >
-          quick-add a goal
+          Quick-add a goal
         </button>
       </p>
-      <span className="hidden">{format(parseKey(`${year}-01-01`), "yyyy")}</span>
-      <span className="hidden">{monthKey(parseKey(`${year}-01-01`))}</span>
     </div>
   );
 }

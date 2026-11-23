@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CalendarDays, ArrowDownToLine, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -87,5 +87,3 @@ export function PeriodMeta({
     </div>
   );
 }
-
-export { ArrowDownToLine, RotateCcw };

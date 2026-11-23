@@ -11,7 +11,6 @@ import {
   Pause,
   Pencil,
   Play,
-  Plus,
   Target,
   Trash2,
 } from "lucide-react";
@@ -30,7 +29,7 @@ import {
 import { ProgressRing } from "./progress-ring";
 import { GoalDialog } from "@/components/forms/goal-dialog";
 import { useConfirm } from "./confirm-dialog";
-import { computeGoalProgress, deleteGoal, setGoalStatus, updateGoal } from "@/lib/repo";
+import { computeGoalProgress, deleteGoal, setGoalStatus } from "@/lib/repo";
 import { useCategories, useTasks } from "@/hooks/use-data";
 import { daysBetweenKeys, parseKey, todayKey } from "@/lib/dates";
 import type { Goal } from "@/lib/types";
@@ -293,5 +292,3 @@ export function GoalMiniRow({ goal }: { goal: Goal }) {
     </div>
   );
 }
-
-export { Plus, updateGoal };

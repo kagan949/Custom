@@ -22,7 +22,7 @@ import { GoalDialog } from "@/components/forms/goal-dialog";
 import { CategoryManagerDialog } from "@/components/forms/category-dialog";
 import { useCategories, useGoals, useTasks } from "@/hooks/use-data";
 import { computeGoalProgress } from "@/lib/repo";
-import { monthKey, parseKey, weekKey, yearKey } from "@/lib/dates";
+import { parseKey } from "@/lib/dates";
 import type { Goal, GoalHorizon, GoalStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -282,5 +282,3 @@ export function GoalsView() {
     </div>
   );
 }
-
-export const currentKeys = { year: yearKey(), month: monthKey(), week: weekKey() };

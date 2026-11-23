@@ -24,7 +24,7 @@ import { TaskDialog } from "@/components/forms/task-dialog";
 import { ChartCard, ChartEmpty } from "@/components/charts/chart-card";
 import { CategoryDonut } from "@/components/charts/category-chart";
 import { MinutesTrendChart } from "@/components/charts/tasks-chart";
-import { useAnalyticsData, useSettings } from "@/hooks/use-data";
+import { useAnalyticsData } from "@/hooks/use-data";
 import { useUIStore } from "@/store/ui-store";
 import {
   categoryBreakdown,
@@ -33,21 +33,11 @@ import {
   tasksInRange,
 } from "@/lib/analytics";
 import { computeGoalProgress } from "@/lib/repo";
-import {
-  daysInPeriod,
-  monthKey,
-  monthRange,
-  parseKey,
-  todayKey,
-  weekKey,
-  weekRange,
-} from "@/lib/dates";
-import { formatMinutes, pct } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { daysInPeriod, monthKey, monthRange, todayKey, weekKey } from "@/lib/dates";
+import { formatMinutes } from "@/lib/utils";
 
 export function MonthlyView() {
   const data = useAnalyticsData();
-  const settings = useSettings();
   const anchor = useUIStore((s) => s.monthAnchor);
   const setAnchor = useUIStore((s) => s.setMonthAnchor);
 
@@ -335,13 +325,6 @@ export function MonthlyView() {
         onOpenChange={setTaskDialog}
         defaults={{ date: todayKey() }}
       />
-      <span className="hidden">
-        {format(parseKey(`${key}-01`), "yyyy")}
-        {weekRange(weekKey(now)).start.toISOString()}
-        {settings.dailyTaskTarget}
-        {cn("")}
-        {pct(summary.completed, summary.tasks)}
-      </span>
     </div>
   );
 }

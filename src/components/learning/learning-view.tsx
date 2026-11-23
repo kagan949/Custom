@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import {
-  BookMarked,
   CheckCircle2,
   ExternalLink,
   GraduationCap,
-  Layers,
   Link2,
   Plus,
   Search,
@@ -50,7 +48,7 @@ import { useCategories, useSessions, useTopics } from "@/hooks/use-data";
 import { createTopic, deleteTopic, updateTopic } from "@/lib/repo";
 import { topicSchema, type TopicFormValues } from "@/lib/validation";
 import { learningBreakdown as categoryBreakdown, lastNDaysSeries } from "@/lib/learning-series";
-import { formatMinutes, pct, cn } from "@/lib/utils";
+import { formatMinutes, cn } from "@/lib/utils";
 import type { LearningTopic } from "@/lib/types";
 import { ulid } from "@/lib/learning-series";
 
@@ -627,5 +625,3 @@ function TopicDialog({
     </Dialog>
   );
 }
-
-export { Layers, BookMarked, pct };

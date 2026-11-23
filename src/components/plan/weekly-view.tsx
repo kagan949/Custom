@@ -40,14 +40,7 @@ import {
   tasksInRange,
 } from "@/lib/analytics";
 import { computeGoalProgress } from "@/lib/repo";
-import {
-  dateKey,
-  parseKey,
-  shiftPeriod,
-  todayKey,
-  weekKey,
-  weekRange,
-} from "@/lib/dates";
+import { dateKey, shiftPeriod, todayKey, weekKey, weekRange } from "@/lib/dates";
 import { formatMinutes, pct, cn } from "@/lib/utils";
 
 export function WeeklyView() {
@@ -408,7 +401,6 @@ export function WeeklyView() {
       )}
 
       <GoalDialog open={goalDialog} onOpenChange={setGoalDialog} defaultHorizon="weekly" />
-      <span className="hidden">{parseKey(key).toString()}</span>
     </div>
   );
 }

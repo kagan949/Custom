@@ -9,7 +9,6 @@ import {
   Clock,
   Flame,
   GraduationCap,
-  LineChart,
   Target,
   TrendingDown,
   TrendingUp,
@@ -44,24 +43,11 @@ import {
   monthBuckets,
   planVsActual,
   sessionKindTotals,
-  tasksInRange,
   weekBuckets,
   type RangeKey,
-  type ReportMetrics,
 } from "@/lib/analytics";
 import { computeGoalProgress } from "@/lib/repo";
-import {
-  dateKey,
-  daysInPeriod,
-  lastNDays,
-  monthKey,
-  monthRange,
-  parseKey,
-  weekKey,
-  weekRange,
-  yearKey,
-  yearRange,
-} from "@/lib/dates";
+import { dateKey, lastNDays, parseKey, yearKey, yearRange } from "@/lib/dates";
 import { formatMinutes, pct, cn } from "@/lib/utils";
 import { format } from "date-fns";
 
@@ -641,14 +627,3 @@ function busiestLabel(series: { date: string; completed: number }[]): string {
   if (!best || best.completed === 0) return "—";
   return `${format(parseKey(best.date), "MMM d")} · ${best.completed}`;
 }
-
-export {
-  LineChart,
-  monthKey,
-  monthRange,
-  weekKey,
-  weekRange,
-  daysInPeriod,
-  tasksInRange,
-  type ReportMetrics,
-};

@@ -57,7 +57,7 @@ import {
   updateBook,
 } from "@/lib/repo";
 import { bookSchema, type BookFormValues } from "@/lib/validation";
-import { daySeries, lastNDaysSeries } from "@/lib/reading-series";
+import { lastNDaysSeries } from "@/lib/reading-series";
 import { formatMinutes, hexToRgba, pct, cn } from "@/lib/utils";
 import type { Book } from "@/lib/types";
 import { CATEGORY_COLORS } from "@/lib/db";
@@ -763,5 +763,3 @@ function BookNotesDialog({
     </Dialog>
   );
 }
-
-export { daySeries, formatMinutes };

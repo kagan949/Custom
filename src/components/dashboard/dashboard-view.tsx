@@ -41,7 +41,6 @@ import {
 } from "@/lib/analytics";
 import { computeGoalProgress } from "@/lib/repo";
 import {
-  dateKey,
   lastNDays,
   monthKey,
   monthRange,
@@ -561,5 +560,3 @@ function DashboardSkeleton() {
     </div>
   );
 }
-
-export { dateKey, todayKey };
