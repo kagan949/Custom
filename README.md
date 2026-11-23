@@ -175,6 +175,23 @@ Without the token, `/api/backup` reports `configured: false` and the UI explains
 
 ---
 
+## Live deployment
+
+**Production URL: <https://ascend-horihito.vercel.app>**
+
+| | |
+| --- | --- |
+| Vercel project | `ascend` (`prj_7RTL9H3dH9p6MIll5VjT5Om95rry`, team Horihito) |
+| Production branch | `arena/75a84ed5-custom` (this branch carries the app; `main` still holds the original README) |
+| Build | Next.js preset, `npm run build`, region `iad1` |
+| Health probe | `/api/health` |
+
+Pushing to the production branch does **not** auto-deploy yet: the Vercel project is not linked to
+GitHub (`gitProviderOptions.createDeployments` is `disabled`). To enable continuous deployment on
+every push, open Vercel → project **ascend** → *Settings → Git* and connect the repository, or
+re-import it from <https://vercel.com/new>. Until then, redeploy manually from the Vercel dashboard
+(*Deployments → ⋯ → Redeploy*) or with the Vercel API.
+
 ## Deployment on Vercel
 
 **Option A — dashboard**
