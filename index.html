@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lingua Lab — IELTS / TOEFL</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'] } } } };
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:#080b18; color:#e9edfb; font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
+    background-image: radial-gradient(900px 500px at 12% -5%, rgba(99,102,241,.20), transparent 60%), radial-gradient(800px 500px at 90% 5%, rgba(217,70,239,.14), transparent 55%), radial-gradient(700px 500px at 50% 100%, rgba(14,165,233,.10), transparent 60%); }
+  .glass { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09); border-radius:18px; backdrop-filter:blur(14px); }
+  .glass-2 { background:rgba(255,255,255,.028); border:1px solid rgba(255,255,255,.075); border-radius:14px; }
+  .grad { background:linear-gradient(135deg,#6366f1 0%,#a855f7 52%,#ec4899 100%); }
+  .grad-text { background:linear-gradient(100deg,#a5b4fc,#f0abfc,#fda4af); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; padding:9px 15px; font-size:13px; font-weight:650; transition:.18s ease; border:1px solid transparent; cursor:pointer; line-height:1.25; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:linear-gradient(135deg,#6366f1,#a855f7); color:#fff; box-shadow:0 6px 22px rgba(124,58,237,.28); }
+  .btn-primary:hover:not(:disabled) { filter:brightness(1.12); transform:translateY(-1px); }
+  .btn-ghost { background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.11); color:#e9edfb; }
+  .btn-ghost:hover:not(:disabled) { background:rgba(255,255,255,.11); }
+  .btn-soft { background:rgba(139,92,246,.14); border-color:rgba(167,139,250,.28); color:#ddd6fe; }
+  .btn-soft:hover:not(:disabled) { background:rgba(139,92,246,.25); }
+  .btn-danger { background:rgba(244,63,94,.12); border-color:rgba(244,63,94,.3); color:#fda4af; }
+  .btn-danger:hover { background:rgba(244,63,94,.22); }
+  .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:9px; }
+  .inp { width:100%; background:rgba(8,11,24,.65); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:11px 13px; color:#f2f4ff; outline:none; font-size:14px; transition:.18s; }
+  .inp:focus { border-color:#a78bfa; box-shadow:0 0 0 3px rgba(139,92,246,.15); }
+  .inp::placeholder { color:#7c85a3; }
+  textarea.inp { resize:vertical; line-height:1.65; }
+  .lbl { display:block; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:#a8b0cd; font-weight:700; margin-bottom:7px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.09); color:#d8def2; }
+  .chip-violet { background:rgba(139,92,246,.16); border-color:rgba(167,139,250,.3); color:#ddd6fe; }
+  .chip-green { background:rgba(16,185,129,.14); border-color:rgba(52,211,153,.28); color:#a7f3d0; }
+  .chip-red { background:rgba(244,63,94,.13); border-color:rgba(251,113,133,.28); color:#fecdd3; }
+  .chip-amber { background:rgba(245,158,11,.13); border-color:rgba(251,191,36,.28); color:#fde68a; }
+  mark.vocab { background:rgba(168,85,247,.24); border-bottom:2px dashed #c084fc; color:#fff; padding:1px 2px; border-radius:4px; cursor:help; }
+  mark.copied { background:rgba(244,63,94,.25); border-bottom:2px wavy #fb7185; color:#ffe4e6; border-radius:4px; padding:1px 2px; }
+  .scroll-thin::-webkit-scrollbar { width:7px; height:7px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background:rgba(255,255,255,.17); border-radius:10px; }
+  .ic { display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .ic svg { width:100%; height:100%; stroke-width:2; }
+  .card-flip { perspective:1200px; }
+  .card-inner { transition:transform .5s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d; }
+  .card-inner.flipped { transform:rotateY(180deg); }
+  .card-face { backface-visibility:hidden; }
+  .card-back { transform:rotateY(180deg); }
+  .pulse-dot { animation:pulseDot 1.3s infinite; }
+  @keyframes pulseDot { 0%,100%{opacity:.35;transform:scale(.8)} 50%{opacity:1;transform:scale(1.15)} }
+  .fade-up { animation:fadeUp .35s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(9px)} to{opacity:1;transform:none} }
+  .gauge { transition:stroke-dashoffset .8s ease; }
+  @media (max-width:640px) { .btn{padding:8px 11px;font-size:12px} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffect } = React;
+
+/* ============================ 1. TRANSLATIONS ============================ */
+const I18N = {
+ru: {
+ appName:'Lingua Lab', appTag:'Лаборатория IELTS / TOEFL', navAnalyze:'Анализ', navDict:'Словарь', navFlashcards:'Карточки', navRewrite:'Пересказ', navHomework:'Помощник', navQuiz:'Тесты',
+ langLabel:'Язык интерфейса', settings:'Настройки AI', apiKeyLabel:'Gemini API-ключ', apiKeyPlaceholder:'Вставьте ключ (AppData / AI Studio)', modelLabel:'Модель', apiHint:'Ключ хранится только в этом браузере (localStorage). Без ключа всё работает в демо-режиме на локальных алгоритмах.', securityNote:'Не используйте общие компьютеры: ключ хранится в открытом виде в localStorage.', demoBadge:'Демо-режим', aiBadge:'AI подключён', close:'Закрыть', clearKey:'Удалить ключ',
+ tabText:'Текст', tabImage:'Картинка', tabYoutube:'YouTube',
+ textTitle:'Анализ текста', textSub:'Вставьте отрывок — найдём сложную лексику, идиомы и фразовые глаголы.', textPlaceholder:'Вставьте текст на английском (от 20 слов)...', loadExample:'Пример текста', analyze:'Проанализировать', analyzing:'Анализирую...', clear:'Очистить', wordsCount:'слов', charsCount:'символов', tooShort:'Введите хотя бы 3 слова для анализа.',
+ imageTitle:'Распознавание с картинки', imageSub:'JPG, PNG или WebP. Распознаём текст через Gemini или локальный OCR.', dropHint:'Выберите изображение с текстом', chooseImage:'Выбрать файл', ocrBtn:'Распознать текст', ocrWorking:'Распознаю...', ocrNoKey:'Ключ не введён: пробуем локальный OCR (Tesseract.js). Если загрузка OCR недоступна, впишите текст вручную — он будет проанализирован так же.', ocrFail:'Не удалось распознать автоматически (нет ключа, сети или OCR-модуля). Впишите увиденный текст вручную — анализ ниже будет полным.', recognizedText:'Распознанный текст (можно отредактировать)', ocrTextPh:'Распознанный текст появится здесь...', exampleFromText:'пример из вашего текста', analyzeRecognized:'Анализировать текст', imageTooBig:'Файл слишком большой (максимум 10 МБ).', imageBadType:'Поддерживаются только JPG, PNG и WebP.', removeImage:'Убрать изображение',
+ ytTitle:'Анализ YouTube', ytSub:'Проверяем ссылку, пробуем получить субтитры и предлагаем резервный разбор.', ytPlaceholder:'https://www.youtube.com/watch?v=...', checkLink:'Проверить ссылку', ytInvalid:'Некорректная ссылка. Нужен youtube.com/watch?v=..., youtu.be/... или youtube.com/shorts/...', ytValid:'Ссылка корректна, ID видео:', ytFetching:'Пробую получить субтитры...', ytCors:'Браузер блокирует прямой запрос к субтитрам YouTube (CORS) — это ограничение браузера, а не ошибка ссылки. Вставьте текст видео вручную или загрузите демо-отрывок ниже: разбор и тесты будут работать.', ytManualLabel:'Текст / стенограмма видео', ytManualPlaceholder:'Вставьте transcript или заметки к видею...', analyzeManual:'Анализировать вручную', ytSample:'Вставить демо-текст', ytNote:'ID видео:',
+ resultTitle:'Результат анализа', found:'Найдено', highlighted:'Подсвеченный текст', copyText:'Копировать текст', sendToRewrite:'В пересказ', makeQuiz:'Создать тест', typeWord:'Слово', typeIdiom:'Идиома / выражение', typePhrasal:'Фразовый глагол', level:'Уровень', translation:'Перевод', meaning:'Пояснение', example:'Пример из контекста', synonyms:'Синонимы', antonyms:'Антонимы', addToDict:'В словарь', inDict:'В словаре', heuristicNote:'Автоматический разбор без перевода: уточните значение словарём или подключите AI-ключ.', noItems:'Сложной лексики не найдено. Попробуйте более длинный академический текст.', noText:'Нет текста для анализа.',
+ dictTitle:'Личный словарь', dictSub:'Все слова сохраняются в браузере и доступны после перезагрузки.', addManual:'Добавить вручную', manualWord:'Слово / выражение', manualWordPh:'например, mitigate', manualTr:'Перевод (необязательно)', manualTrPh:'подставится автоматически', manualMean:'Пояснение (необязательно)', manualMeanPh:'подставится автоматически', addWord:'Добавить слово', emptyDict:'Словарь пока пуст. Добавьте слово вручную или из анализатора.', searchPh:'Поиск по слову, переводу, синонимам...', filterAll:'Все', filterLearning:'Изучаю', filterLearned:'Выучено', editWord:'Редактировать', deleteWord:'Удалить', confirmDelete:'Удалить это слово из словаря?', savedToDict:'Сохранено в словаре', duplicateWord:'Это слово уже в словаре', fillWord:'Введите слово или выражение', manualHeuristic:'Слово не найдено в базе: перевод и пояснение можно дописать вручную.', editTitle:'Редактирование слова', saveChanges:'Сохранить', cancel:'Отмена', noResults:'Ничего не найдено по запросу', showing:'показано',
+ flashTitle:'Карточки для запоминания', flashSub:'Переворачивайте карточку и отмечайте прогресс.', emptyFlash:'Нет карточек. Добавьте слова в словарь или измените фильтр.', cardCounter:'Карточка', flip:'Перевернуть', prev:'Назад', next:'Вперёд', shuffle:'Перемешать', markLearning:'Изучаю', markLearned:'Выучено', flippedHint:'Нажмите «Перевернуть», чтобы увидеть перевод и пример', progress:'Прогресс', studyAll:'Учить все',
+ rewriteTitle:'Тренажёр пересказа', rewriteSub:'Сравниваем лексику с оригиналом, ловим прямое копирование и даём改进-версию.', sourceText:'Исходный текст', yourRetell:'Ваш пересказ', retellPlaceholder:'Перепишите текст своими словами (не менее 40 слов)...', fromAnalyzer:'Из анализатора', checkRetell:'Проверить пересказ', retellEmpty:'Введите свой пересказ, прежде чем проверять.', srcEmpty:'Сначала вставьте исходный текст.', uniqueScore:'Уникальность', copiedParts:'Совпадающие фрагменты', noCopied:'Прямых совпадений нет — отличная работа!', problems:'Что улучшить', improvements:'Подсказки для IELTS / TOEFL', improvedVariant:'Улучшенный вариант', copyImproved:'Скопировать', useAsSource:'Сделать исходным', quizFromIt:'Создать тест', uniquenessHint:'Оценка основана на совпадении последовательностей слов и лексическом пересечении.', wordCount:'слов', sentenceCount:'предложений',
+ hwTitle:'Помощник с домашним заданием', hwSub:'Сначала правило и план, затем аккуратная помощь с решением.', attachImage:'Прикрепить картинку', hwPlaceholder:'Напишите задание или вопрос (например: Explain the 2nd conditional)...', send:'Отправить', clearChat:'Очистить чат', quick1:'Объясни 2-й тип условных', quick2:'Вступление для IELTS Writing', quick3:'Проверь моё предложение', rule:'Правило / подход', plan:'Разбор по шагам', solution:'Помощь с решением', checkQuestion:'Проверь себя', assistantName:'Репетитор', you:'Вы', emptyChat:'Задайте вопрос или прикрепите фото задания.', needMessage:'Введите вопрос или прикрепите изображение.', imageAttached:'Изображение прикреплено', cannotSeeImage:'Без AI-ключа я не вижу содержимое картинки. Опишите задание текстом — а пока разберу типичный подход к такой задаче.', thinking:'Готовлю объяснение...', hwFootnote:'Ответы строятся по принципу «правило → шаги → помощь → проверка», а не просто готовый ответ.',
+ quizTitle:'Тесты по материалу', quizSub:'Вопросы создаются из текущего текста: значения, синонимы и пропуски.', quizSource:'Текст для теста', generate:'Сгенерировать вопросы', quizEmpty:'Вставьте текст или загрузите его в анализаторе.', question:'Вопрос', correct:'Верно', incorrect:'Неверно', explanation:'Объяснение', submitAnswers:'Проверить ответы', answerAll:'Ответьте на все вопросы перед проверкой.', scoreOut:'Результат', tryAgain:'Пройти ещё раз', newQuestions:'Другие вопросы', quizReady:'Вопросов нет. Добавьте текст и нажмите «Сгенерировать вопросы».', noQuiz:'Вопросы появятся здесь.',
+ ok:'Готово', error:'Ошибка', warning:'Внимание', info:'Информация', saved:'Сохранено', copiedMsg:'Скопировано в буфер', keySaved:'Ключ сохранён в этом браузере', keyCleared:'Ключ удалён — работаем в демо-режиме', networkError:'Сеть недоступна — включён локальный демо-режим', aiErrorFallback:'AI не ответил, использован локальный разбор', demoModeMsg:'Демо-режим: локальные алгоритмы работают без ключа', exampleLoaded:'Пример загружен', restart:'Начать заново'
+},
+en: {
+ appName:'Lingua Lab', appTag:'IELTS / TOEFL Lab', navAnalyze:'Analyzer', navDict:'Dictionary', navFlashcards:'Flashcards', navRewrite:'Retelling', navHomework:'Tutor', navQuiz:'Quizzes',
+ langLabel:'Interface language', settings:'AI settings', apiKeyLabel:'Gemini API key', apiKeyPlaceholder:'Paste your key (AI Studio / AppData)', modelLabel:'Model', apiHint:'The key stays in this browser (localStorage). Without it everything runs in demo mode on local algorithms.', securityNote:'Avoid shared computers: the key is stored in plain text in localStorage.', demoBadge:'Demo mode', aiBadge:'AI connected', close:'Close', clearKey:'Remove key',
+ tabText:'Text', tabImage:'Image', tabYoutube:'YouTube',
+ textTitle:'Text analyzer', textSub:'Paste a passage — we find advanced vocabulary, idioms and phrasal verbs.', textPlaceholder:'Paste English text (at least 20 words)...', loadExample:'Load example', analyze:'Analyze', analyzing:'Analyzing...', clear:'Clear', wordsCount:'words', charsCount:'characters', tooShort:'Enter at least 3 words to analyze.',
+ imageTitle:'Image text extraction', imageSub:'JPG, PNG or WebP. OCR via Gemini or local Tesseract.js.', dropHint:'Choose an image with text', chooseImage:'Choose file', ocrBtn:'Extract text', ocrWorking:'Extracting...', ocrNoKey:'No key entered: trying local OCR (Tesseract.js). If the OCR module cannot load, type the text manually — the analysis below will still work.', ocrFail:'Automatic recognition failed (no key, network or OCR module). Type what you see in the field below — the analysis will still be complete.', recognizedText:'Recognized text (editable)', ocrTextPh:'The text recognized from your image will appear here...', exampleFromText:'example from your text', analyzeRecognized:'Analyze text', imageTooBig:'File is too large (10 MB maximum).', imageBadType:'Only JPG, PNG and WebP are supported.', removeImage:'Remove image',
+ ytTitle:'YouTube analyzer', ytSub:'We validate the link, try to fetch captions and always offer a fallback.', ytPlaceholder:'https://www.youtube.com/watch?v=...', checkLink:'Check link', ytInvalid:'Invalid link. Use youtube.com/watch?v=..., youtu.be/... or youtube.com/shorts/...', ytValid:'Valid link, video ID:', ytFetching:'Trying to fetch captions...', ytCors:'Your browser blocks direct caption requests to YouTube (CORS) — this is a browser restriction, not a broken link. Paste the transcript manually or load the demo passage below: analysis and quizzes will work.', ytManualLabel:'Video transcript / notes', ytManualPlaceholder:'Paste a transcript or notes about the video...', analyzeManual:'Analyze manually', ytSample:'Insert demo text', ytNote:'Video ID:',
+ resultTitle:'Analysis result', found:'Found', highlighted:'Highlighted text', copyText:'Copy text', sendToRewrite:'Send to retelling', makeQuiz:'Make a quiz', typeWord:'Word', typeIdiom:'Idiom / expression', typePhrasal:'Phrasal verb', level:'Level', translation:'Translation', meaning:'Explanation', example:'Example from context', synonyms:'Synonyms', antonyms:'Antonyms', addToDict:'Add to dictionary', inDict:'In dictionary', heuristicNote:'Automatic entry without translation: check a dictionary or connect an AI key for details.', noItems:'No advanced vocabulary found. Try a longer academic passage.', noText:'No text to analyze.',
+ dictTitle:'My dictionary', dictSub:'Everything is saved in your browser and survives reloads.', addManual:'Add manually', manualWord:'Word / phrase', manualWordPh:'e.g. mitigate', manualTr:'Translation (optional)', manualTrPh:'filled automatically', manualMean:'Explanation (optional)', manualMeanPh:'filled automatically', addWord:'Add word', emptyDict:'Your dictionary is empty. Add a word manually or from the analyzer.', searchPh:'Search by word, translation, synonym...', filterAll:'All', filterLearning:'Learning', filterLearned:'Learned', editWord:'Edit', deleteWord:'Delete', confirmDelete:'Delete this word from the dictionary?', savedToDict:'Saved to dictionary', duplicateWord:'This word is already in the dictionary', fillWord:'Enter a word or phrase', manualHeuristic:'Word not found in the built-in base: add translation and explanation yourself.', editTitle:'Edit word', saveChanges:'Save changes', cancel:'Cancel', noResults:'No matches for your search', showing:'showing',
+ flashTitle:'Flashcards', flashSub:'Flip the card and track your progress.', emptyFlash:'No cards. Add words to the dictionary or change the filter.', cardCounter:'Card', flip:'Flip card', prev:'Previous', next:'Next', shuffle:'Shuffle', markLearning:'Learning', markLearned:'Learned', flippedHint:'Tap "Flip card" to see translation and example', progress:'Progress', studyAll:'Study all',
+ rewriteTitle:'Retelling trainer', rewriteSub:'We compare your vocabulary with the source, catch copying and give an improved version.', sourceText:'Source text', yourRetell:'Your retelling', retellPlaceholder:'Rewrite the text in your own words (at least 40 words)...', fromAnalyzer:'From analyzer', checkRetell:'Check retelling', retellEmpty:'Write your retelling before checking it.', srcEmpty:'Paste the source text first.', uniqueScore:'Uniqueness', copiedParts:'Matching fragments', noCopied:'No direct matches — great job!', problems:'What to improve', improvements:'IELTS / TOEFL tips', improvedVariant:'Improved version', copyImproved:'Copy', useAsSource:'Use as source', quizFromIt:'Make a quiz', uniquenessHint:'Score is based on matching word sequences and lexical overlap.', wordCount:'words', sentenceCount:'sentences',
+ hwTitle:'Homework tutor', hwSub:'Rule and plan first, then careful help with the task.', attachImage:'Attach image', hwPlaceholder:'Describe your task or question (e.g. Explain the 2nd conditional)...', send:'Send', clearChat:'Clear chat', quick1:'Explain the 2nd conditional', quick2:'IELTS Writing introduction', quick3:'Check my sentence', rule:'Rule / approach', plan:'Step-by-step breakdown', solution:'Help with solution', checkQuestion:'Check yourself', assistantName:'Tutor', you:'You', emptyChat:'Ask a question or attach a photo of your task.', needMessage:'Type a question or attach an image.', imageAttached:'Image attached', cannotSeeImage:'Without an AI key I cannot read the picture. Describe the task in text — meanwhile here is a general approach to this kind of exercise.', thinking:'Preparing explanation...', hwFootnote:'Answers follow "rule → steps → guidance → self-check" instead of giving a bare answer.',
+ quizTitle:'Quizzes from your material', quizSub:'Questions are built from the current text: meanings, synonyms and gaps.', quizSource:'Text for quiz', generate:'Generate questions', quizEmpty:'Paste a text or load one in the analyzer.', question:'Question', correct:'Correct', incorrect:'Incorrect', explanation:'Explanation', submitAnswers:'Check answers', answerAll:'Answer every question before checking.', scoreOut:'Score', tryAgain:'Try again', newQuestions:'New questions', quizReady:'No questions yet. Add text and click "Generate questions".', noQuiz:'Questions will appear here.',
+ ok:'Done', error:'Error', warning:'Attention', info:'Info', saved:'Saved', copiedMsg:'Copied to clipboard', keySaved:'Key saved in this browser', keyCleared:'Key removed — demo mode active', networkError:'Network unavailable — local demo mode active', aiErrorFallback:'AI did not answer, local analysis used', demoModeMsg:'Demo mode: local algorithms work without a key', exampleLoaded:'Example loaded', restart:'Start over'
+},
+ky: {
+ appName:'Lingua Lab', appTag:'IELTS / TOEFL лабораториясы', navAnalyze:'Талдоо', navDict:'Сөздүк', navFlashcards:'Карточкалар', navRewrite:'Айтып берүү', navHomework:'Мугалим', navQuiz:'Тесттер',
+ langLabel:'Интерфейс тили', settings:'AI жөндөөлөрү', apiKeyLabel:'Gemini API ачкычы', apiKeyPlaceholder:'Ачкычыңызды киргизиңиз', modelLabel:'Модель', apiHint:'Ачкыч ушул браузерде сакталат (localStorage). Ачкыч жок болсо демо-режимде иштейт.', securityNote:'Жалпы компьютерде колдонбоңуз: ачкыч localStorageде ачык сакталат.', demoBadge:'Демо-режим', aiBadge:'AI туташты', close:'Жабуу', clearKey:'Ачкычты өчүрүү',
+ tabText:'Текст', tabImage:'Сүрөт', tabYoutube:'YouTube',
+ textTitle:'Текстти талдоо', textSub:'Текстти киргизиңиз — татаал сөздөрдү, идиомаларды жана фразовый этиштерди табабыз.', textPlaceholder:'Англисче текст киргизиңиз (кеминде 3 сөз)...', loadExample:'Үлгү алуу', analyze:'Талдоо', analyzing:'Талдоодо...', clear:'Тазалоо', wordsCount:'сөз', charsCount:'белги', tooShort:'Талдоо үчүн кеминде 3 сөз киргизиңиз.',
+ imageTitle:'Сүрөттөн текст алуу', imageSub:'JPG, PNG же WebP. Gemini же жергиликтүү OCR аркылуу.', dropHint:'Тексти бар сүрөттү тандаңыз', chooseImage:'Файл тандоо', ocrBtn:'Текстти таануу', ocrWorking:'Таанууда...', ocrNoKey:'Ачкыч киргизилген эмес: жергиликтүү OCR (Tesseract.js) колдонулат. Эгер OCR жүктөлбөсө, текстти кол менен жазыңыз — талдоо иштейт.', ocrFail:'Автоматтык таануу иштебей калды (ачкыч, тармак же OCR жок). Көргөн текстиңизди төмөнкү талаага жазыңыз — талдоо толук иштейт.', recognizedText:'Таанылган текст (түзөтсө болот)', ocrTextPh:'Сүрөттөн таанылган текст бул жерде пайда болот...', exampleFromText:'текстиңизден мисал', analyzeRecognized:'Текстти талдоо', imageTooBig:'Файл өтө чоң (максимум 10 МБ).', imageBadType:'Жалгыз JPG, PNG жана WebP колдоого алынат.', removeImage:'Сүрөттү алып салуу',
+ ytTitle:'YouTube талдоо', ytSub:'Шилтемени текшерип, субтитрлерди алууга аракет кылабыз жана резервдик жол сунуштайбыз.', ytPlaceholder:'https://www.youtube.com/watch?v=...', checkLink:'Шилтемени текшерүү', ytInvalid:'Шилтеме туура эмес. youtube.com/watch?v=..., youtu.be/... же youtube.com/shorts/... колдонуңуз.', ytValid:'Шилтеме туура, видео ID:', ytFetching:'Субтитрлерди алууда...', ytCors:'Браузер YouTube субтитрлерине түз суроо-талапты бөгөттөйт (CORS) — бул шилтемедеги ката эмес, браузер чектөөсү. Транскриптти кол менен киргизиңиз же үлгү текстти жүктөңүз: талдоо жана тесттер иштейт.', ytManualLabel:'Видеонун транскрипти / жазуусу', ytManualPlaceholder:'Транскриптти же видео боюнча жазууну киргизиңиз...', analyzeManual:'Кол менен талдоо', ytSample:'Үлгү текст киргизүү', ytNote:'Видео ID:',
+ resultTitle:'Талдоо натыйжасы', found:'Табылды', highlighted:'Белгиленген текст', copyText:'Текстти көчүрүү', sendToRewrite:'Айтып берүүгө', makeQuiz:'Тест түзүү', typeWord:'Сөз', typeIdiom:'Идиома / сөз айкашы', typePhrasal:'Айкалышкан этиш', level:'Деңгээл', translation:'Котормо', meaning:'Түшүндүрүү', example:'Контексттен мисал', synonyms:'Синонимдер', antonyms:'Антонимдер', addToDict:'Сөздүккө', inDict:'Сөздүктө', heuristicNote:'Автоматтык жазуу, котормосуз: сөздүктөн текшериңиз же AI ачкычын кошуңуз.', noItems:'Татаал лексика табылбады. Узунураак академиялык текстти колдонуп көрүңүз.', noText:'Талдоо үчүн текст жок.',
+ dictTitle:'Жеке сөздүк', dictSub:'Бардык сөздөр браузерде сакталат жана кайра жүктөгөндө жоголбойт.', addManual:'Кол менен кошуу', manualWord:'Сөз / сөз айкашы', manualWordPh:'мисалы: mitigate', manualTr:'Котормо (милдеттүү эмес)', manualTrPh:'автоматтык толтурулат', manualMean:'Түшүндүрүү (милдеттүү эмес)', manualMeanPh:'автоматтык толтурулат', addWord:'Сөз кошуу', emptyDict:'Сөздүк бош. Сөздү кол менен же талдоодон кошуңуз.', searchPh:'Сөз, котормо, синоним боюнча издөө...', filterAll:'Баары', filterLearning:'Үйрөнүүдө', filterLearned:'Үйрөнүлдү', editWord:'Түзөтүү', deleteWord:'Өчүрүү', confirmDelete:'Бул сөздү сөздүктөн өчүрүүгө макулбу?', savedToDict:'Сөздүккө сакталды', duplicateWord:'Бул сөз сөздүктө бар', fillWord:'Сөз же сөз айкашын киргизиңиз', manualHeuristic:'Сөз базада жок: котормо менен түшүндүрүүнү өзүңүз жазыңыз.', editTitle:'Сөздү түзөтүү', saveChanges:'Сактоо', cancel:'Жокко чыгаруу', noResults:'Издөө боюнча эч нерсе табылбады', showing:'көрсөтүлдү',
+ flashTitle:'Эсте калтыруучу карточкалар', flashSub:'Карточку оодарып, прогрессиңизди белгилеңиз.', emptyFlash:'Карточка жок. Сөздүккө сөз кошуңуз же чыпканы өзгөртүңүз.', cardCounter:'Карточка', flip:'Оодаруу', prev:'Артка', next:'Алдыга', shuffle:'Аралаштыруу', markLearning:'Үйрөнүүдө', markLearned:'Үйрөнүлдү', flippedHint:'Котормо жана мисал үчүн «Оодаруу» баскычын басыңыз', progress:'Прогресс', studyAll:'Баарын үйрөнүү',
+ rewriteTitle:'Айтып берүү боюнча маштыргыч', rewriteSub:'Лексиканы текст менен салыштырып, көчүрүүнү таап, жакшыртылган вариантын беребиз.', sourceText:'Баштапкы текст', yourRetell:'Сиздин айтып берүүңүз', retellPlaceholder:'Текстти өз сөзүңүз менен айтып бериңиз (кеминде 40 сөз)...', fromAnalyzer:'Талдоодон', checkRetell:'Текшерүү', retellEmpty:'Текшерүүдөн мурун өз вариантыңызды жазыңыз.', srcEmpty:'Алгач баштапкы текстти киргизиңиз.', uniqueScore:'Уникалдуулук', copiedParts:'Дал келген бөлүктөр', noCopied:'Түз дал келүү жок — жакшы иш!', problems:'Эмне жакшыртуу керек', improvements:'IELTS / TOEFL боюнча кеңештер', improvedVariant:'Жакшыртылган вариант', copyImproved:'Көчүрүү', useAsSource:'Баштапкы кылуу', quizFromIt:'Тест түзүү', uniquenessHint:'Баа сөз ырааттуулугуна жана лексикалык дал келүүгө негизделет.', wordCount:'сөз', sentenceCount:'сүйлөм',
+ hwTitle:'Үй тапшырма боюнча мугалим', hwSub:'Алгач эреже жана план, андан кийин чечимге жардам.', attachImage:'Сүрөт тиркөө', hwPlaceholder:'Тапшырмаңызды же сурооңузду жазыңыз...', send:'Жөнөтүү', clearChat:'Чатты тазалоо', quick1:'Экинчи типтеги шарттуу сүйлөмдү түшүндүр', quick2:'IELTS Writing киришүүсү', quick3:'Сүйлөмүмдү текшер', rule:'Эреже / ыкма', plan:'Кадамдар боюнча талдоо', solution:'Чечимге жардам', checkQuestion:'Өзүңүздү текшериңиз', assistantName:'Мугалим', you:'Сиз', emptyChat:'Суроо бериңиз же тапшырманын сүрөтүн тиркеңиз.', needMessage:'Суроо жазыңыз же сүрөт тиркеңиз.', imageAttached:'Сүрөт тиркелди', cannotSeeImage:'AI ачкычы жок сүрөттү окуй албайм. Тапшырманы текст менен сүрөттөп бериңиз — азырынча жалпы ыкманы түшүндүрөм.', thinking:'Түшүндүрүү даярдалууда...', hwFootnote:'Жооптор «эреже → кадамдар → жардам → өзүн текшерүү» тартибинде түзүлөт.',
+ quizTitle:'Материал боюнча тесттер', quizSub:'Суроолор учурдагы тексттен түзүлөт: мааниси, синонимдери жана боштуктар.', quizSource:'Тест үчүн текст', generate:'Суроолорду түзүү', quizEmpty:'Текст киргизиңиз же талдоодон жүктөңүз.', question:'Суроо', correct:'Туура', incorrect:'Жаңылыш', explanation:'Түшүндүрүү', submitAnswers:'Жоопторду текшерүү', answerAll:'Текшерүүдөн бардык суроолорго жооп бериңиз.', scoreOut:'Натыйжа', tryAgain:'Кайталоо', newQuestions:'Башка суроолор', quizReady:'Суроолор жок. Текст кошуп, «Суроолорду түзүү» басыңыз.', noQuiz:'Суроолор бул жерде пайда болот.',
+ ok:'Даяр', error:'Ката', warning:'Көңүл буруңуз', info:'Маалымат', saved:'Сакталды', copiedMsg:'Буферге көчүрүлдү', keySaved:'Ачкыч ушул браузерде сакталды', keyCleared:'Ачкыч өчүрүлдү — демо-режим', networkError:'Тармак жок — жергиликтүү демо-режим', aiErrorFallback:'AI жооп бербеди, жергиликтүү талдоо колдонулду', demoModeMsg:'Демо-режим: жергиликтүү алгоритмдер ачкычсуз иштейт', exampleLoaded:'Үлгү жүктөлдү', restart:'Кайра баштоо'
+}
+};
+const FALLBACK_LANG = 'en';
+function translate(lang, key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N[FALLBACK_LANG][key] || key;
+  if (vars) Object.keys(vars).forEach(v => { s = s.replace(new RegExp('\\{' + v + '\\}', 'g'), String(vars[v])); });
+  return s;
+}
+
+/* ============================ 2. BUILT-IN VOCABULARY BASE ============================ */
+// [word, ru, en, ky, meaning ru, meaning en, meaning ky, example, synonyms, antonyms, type, level]
+const RAW_LEX = [
+['take advantage of','воспользоваться','make use of','пайдалану','использовать возможность с выгодой','to use an opportunity to your benefit','мүмкүнчүлүктөн пайдалану','Smart students take advantage of every practice session.','use,exploit,utilize','ignore,waste,miss','phrasal','B2'],
+['cope with','справляться','deal with','туруштук берүү','успешно справляться с трудностью','to deal successfully with a difficulty','кыйынчылыкты жеңүү','Many learners struggle to cope with academic pressure.','handle,manage,overcome','avoid,ignore,succumb','phrasal','B2'],
+['look forward to','с нетерпением ждать','anticipate eagerly','күтүү','ждать что-то с удовольствием','to feel pleased about something in the future','келечектүү кубануу менен күтүү','I look forward to receiving your feedback.','anticipate,expect,welcome','dread,fear,avoid','phrasal','B1'],
+['put up with','терпеть','tolerate','чыдоо','мириться с неприятностью','to tolerate something unpleasant','жагымсыз нерсеге чыдоо','Students often put up with poor Wi-Fi in the library.','tolerate,endure,bear','reject,resist,oppose','phrasal','B2'],
+['come up with','придумать','think of','ойлоп табуу','найти решение или идею','to think of a new idea or solution','жаңы идея табуу','She came up with a creative solution to the problem.','devise,invent,conceive','copy,repeat,abandon','phrasal','B2'],
+['carry out','проводить','perform','аткаруу','выполнить исследование или план','to perform or complete a task','ишти же изилдөөнү аткаруу','The team carried out a survey of 500 students.','conduct,perform,execute','stop,abandon,quit','phrasal','B2'],
+['result in','приводить к','lead to','алып келүү','становиться причиной результата','to cause a particular result','белгилүү натыйжага алып келүү','Poor sleep can result in lower concentration.','cause,lead to,produce','prevent,hinder,avoid','phrasal','B2'],
+['contribute to','способствовать','help cause','салым кошуу','быть частью причины чего-то','to help make something happen','бир нерсенин болушуна салым кошуу','Regular reading contributes to better vocabulary.','aid,support,promote','undermine,hinder,reduce','phrasal','B2'],
+['figure out','разобраться','understand','түшүнүү','понять после размышления','to understand something after thinking','ойлонуп түшүнүү','It took me a while to figure out the grammar rule.','understand,grasp,work out','confuse,misunderstand,miss','phrasal','B1'],
+['keep up with','не отставать','stay level with','артта калбоо','двигаться в том же темпе','to move at the same pace as something','темптен артта калбоо','It is hard to keep up with native-speed speech.','match,follow,track','fall behind,lag,miss','phrasal','B2'],
+['give rise to','вызывать','cause','себеп болуу','порождать проблему или вопрос','to cause something, often something bad','көбүнчө жаман нерсеге себеп болуу','Social media can give rise to unrealistic expectations.','cause,trigger,produce','prevent,stop,reduce','idiom','C1'],
+['in the long run','в долгосрочной перспективе','over time','узак мөөнөттө','в конечном счёте, в будущем','eventually, over a long period of time','акыр аягында, узак убакыт ичинде','Learning slowly is efficient in the long run.','eventually,ultimately,in time','immediately,short-term,now','idiom','B2'],
+['on the other hand','с другой стороны','conversely','башка жагынан','вводит противоположную точку зрения','introduces an opposing viewpoint','карама-каршы көз карашты киргизет','Online courses are flexible; on the other hand, they demand discipline.','conversely,however,alternatively','similarly,likewise,therefore','idiom','B1'],
+['a wide range of','широкий спектр','a large variety of','кеңири диапазон','много разных вариантов','many different examples of something','көп түрдүү нерселер','Universities offer a wide range of courses.','many,numerous,diverse','few,limited,narrow','idiom','B2'],
+['play a vital role','играть важную роль','be essential','маанилүү роль ойноо','быть очень важным в процессе','to be extremely important in a process','процессте абдан маанилүү болуу','Family support plays a vital role in student success.','be crucial,be essential,matter','be irrelevant,be minor,be negligible','idiom','B2'],
+['significant','значительный','important','маанилүү','достаточно большой или важный','large or important enough to be noticed','байкаларлык чоң же маанилүү','There was a significant increase in exam scores.','major,substantial,considerable','minor,insignificant,small','word','B2'],
+['crucial','решающий','essential','чечүүчү','имеющий решающее значение','extremely important and decisive','абдан маанилүү жана чечүүчү','Timing is crucial in the writing section.','essential,vital,critical','unimportant,trivial,optional','word','C1'],
+['substantial','существенный','large','чоң','значительный по размеру или количеству','large in size, value or amount','өлчөмү же саны боюнча чоң','The project received substantial funding.','considerable,large,significant','small,minor,negligible','word','C1'],
+['deteriorate','ухудшаться','get worse','начарлоо','становиться хуже по качеству','to become progressively worse','сапаты боюнча начарлоо','Air quality deteriorated during the winter.','worsen,decline,degrade','improve,recover,strengthen','word','C1'],
+['enhance','улучшать','improve','жакшыртуу','повышать качество или ценность','to increase the quality or value of something','сапасын же баалуулугун жогорулатуу','Visual aids can enhance understanding.','improve,boost,strengthen','weaken,undermine,reduce','word','B2'],
+['mitigate','смягчать','reduce','жумшартуу','уменьшать негативный эффект','to make something bad less severe','жаман таасирди азайтуу','Trees mitigate the effects of urban heat.','reduce,ease,alleviate','worsen,intensify,aggravate','word','C1'],
+['ambiguous','неоднозначный','unclear','бүдөмүк','имеющий более одного значения','open to more than one interpretation','бир нече мааниге ээ','The instructions were ambiguous.','vague,unclear,equivocal','clear,explicit,unambiguous','word','C1'],
+['resilient','устойчивый','able to recover','туруктуу','быстро восстанавливается после трудностей','able to recover quickly after difficulties','кыйынчылыктан тез калыбына келе алган','Children are often more resilient than adults expect.','tough,adaptable,strong','fragile,vulnerable,weak','word','C1'],
+['inevitable','неизбежный','unavoidable','сөзсүз','который не может быть предотвращён','certain to happen and impossible to avoid','алдын алуу мүмкүн эмес','Some change is inevitable in any long project.','unavoidable,certain,inescapable','avoidable,preventable,optional','word','C1'],
+['comprehensive','всесторонний','complete','комплекстүү','охватывающий всё важное','including everything relevant','бардык маанилүү нерселерди камтыган','The report gives a comprehensive overview of the issue.','thorough,complete,extensive','partial,limited,narrow','word','C1'],
+['perspective','точка зрения','point of view','көз караш','способ рассматривать ситуацию','a particular way of thinking about something','нерсени кароонун өзгөчө ыкмасы','Try to see the issue from a different perspective.','viewpoint,outlook,angle','bias,narrowness,ignorance','word','B2'],
+['justify','обосновывать','give reasons for','негиздөө','доказывать правильность решения','to show or prove that something is reasonable','чечимдин тууралыгын далилдөө','How would you justify this decision?','defend,explain,support','condemn,question,oppose','word','B2'],
+['undermine','подрывать','weaken','алсыратуу','ослаблять доверие или эффективность','to weaken something gradually','ишенимди же натыйжалуулукту акырын алсыратуу','Constant criticism can undermine confidence.','weaken,erode,undercut','support,strengthen,reinforce','word','C1'],
+['prevalent','распространённый','common','кең таралган','широко встречающийся в определённое время','widespread in a particular area or time','белгилүү жерде же убакта кеңири таралган','This attitude is prevalent among young adults.','common,widespread,ubiquitous','rare,uncommon,isolated','word','C1'],
+['acknowledge','признавать','admit','моюнга алуу','признать Existence/истинность чего-то','to admit that something is true or exists','бир нерсенин чындыгын моюнга алуу','We must acknowledge the limits of the study.','admit,recognize,concede','deny,reject,ignore','word','C1'],
+['allocate','распределять','assign','бөлүштүрүү','выделять ресурсы для цели','to distribute resources for a purpose','ресурстарды максатка бөлүштүрүү','The school allocated more time to speaking practice.','assign,distribute,appropriately','withhold,collect,keep','word','C1'],
+['diminish','уменьшать','decrease','азайтуу','становиться меньше по силе или количеству','to make or become less','саны же күчү боюнча азаюу','The pain gradually diminished.','decrease,lessen,reduce','increase,grow,amplify','word','C1'],
+['intricate','сложный','complex','татаал','имеющий много мелких деталей','very complicated or detailed','көп майда деталдардан турган','The puzzle has an intricate design.','complex,elaborate,detailed','simple,straightforward,basic','word','C1'],
+['relevant','уместный','related','тиешелүү','имеющий отношение к делу','closely connected to the subject','темага тиешеси бар','Include only information relevant to the question.','pertinent,applicable,related','irrelevant,unrelated,extraneous','word','B2'],
+['skeptical','скептический','doubtful','шекилдүү','не склонный сразу верить','not easily convinced','тез ишенбей турган','Many consumers remain skeptical of claims.','doubtful,dubious,cynical','convinced,trusting,credulous','word','C1'],
+['thrive','процветать','flourish','өркүндөө','успешно развиваться','to grow, develop or be successful','ийгиликтүү өсүү жана өнүгүү','Some students thrive under pressure.','flourish,prosper,succeed','struggle,fail,wither','word','C1'],
+['facilitate','облегчать','make easier','жеңилдетүү','делать процесс проще','to make an action or process easier','процессти жеңилдетүү','Technology can facilitate communication.','ease,enable,simplify','hinder,complicate,obstruct','word','C1'],
+['reluctant','неохотный','unwilling','каалабаган','не желающий делать что-то','unwilling to do something','бир нерсе кылууну каалабаган','She was reluctant to speak in public.','unwilling,hesitant,averse','eager,willing,keen','word','C1'],
+['plausible','правдоподобный','believable','ишенимдүү','выглядящий разумным и вероятным','seems reasonable or probable','акылга сыярлык жана ыктымал','That is a plausible explanation for the delay.','credible,likely,reasonable','implausible,unbelievable,unlikely','word','C1'],
+['tedious','утомительный','boring','жалыктыруучу','долгий и скучный','long and tiresome','узак жана зериктирүүчү','Copying notes can be tedious.','dull,monotonous,tiresome','interesting,exciting,stimulating','word','B2'],
+['boost','повышать','increase','көбөйтүү','увеличивать или поддерживать','to increase or improve something','бир нерсени көбөйтүү же жакшыртуу','Practice can boost your confidence.','increase,raise,enhance','reduce,lower,weaken','word','B2']
+];
+const LEX = RAW_LEX.map(r => ({
+  word:r[0], tr:{ru:r[1],en:r[2],ky:r[3]}, mean:{ru:r[4],en:r[5],ky:r[6]},
+  ex:r[7], syn:r[8].split(','), ant:r[9].split(','), type:r[10], level:r[11]
+}));
+const LEX_MAP = Object.fromEntries(LEX.map(e => [e.word.toLowerCase(), e]));
+const STOP = new Set(('a an the and or but if of to in on at for from with by as is are was were be been being this that these those it its into about over under again further then once here there when where why how all any both each few more most other some such no nor not only own same so than too very can will just should now also may might must shall would could have has had do does did their our your his her them us he she they we you i my me at through during before after above below up down out off between out').split(' '));
+const CONNECTORS = ['moreover','furthermore','however','therefore','in addition','nevertheless','consequently','on the other hand','as a result','in conclusion'];
+const SAMPLE_TEXT = 'Many students take advantage of online resources, but they often struggle to cope with the amount of information. A comprehensive approach can enhance learning: regular practice plays a vital role in building confidence. However, superficial reading may result in poor retention. In the long run, learners who evaluate every source critically are more resilient and achieve significant progress. On the other hand, passive consumption of videos can be tedious and rarely leads to a substantial improvement in writing.';
+const YT_SAMPLE_TEXT = 'This video explains how cities can mitigate the effects of heat. The speaker argues that green roofs play a vital role in reducing temperature. In the long run, such solutions are crucial because urban areas will keep growing. However, the narrator is skeptical that every proposal is practical, and points out that a comprehensive policy is needed.';
+
+/* ============================ 3. PURE UTILITIES ============================ */
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+function loadLS(key, fallback) { try { const v = JSON.parse(localStorage.getItem('ll_' + key)); return v === null || v === undefined ? fallback : v; } catch (e) { return fallback; } }
+function saveLS(key, value) { try { localStorage.setItem('ll_' + key, JSON.stringify(value)); } catch (e) {} }
+function words(text) { return (String(text || '').toLowerCase().match(/[a-zа-яёәңүөұқғжҺ'-]+/gi) || []).filter(Boolean); }
+function contentWords(text) { return words(text).filter(w => w.length > 3 && !STOP.has(w)); }
+function tokenize(text) { return String(text || '').match(/[A-Za-zА-Яа-яЁёәәҢңҮүӨөҰұҚқҒғЖж'][A-Za-zА-Яа-яЁёәәҢңҮүӨөҰұҚқҒғЖж'-]*/g) || []; }
+function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function unique(arr) { return Array.from(new Set(arr)); }
+function guessLevel(w) { return w.length > 11 ? 'C1' : w.length > 8 ? 'B2' : w.length > 6 ? 'B1' : 'A2'; }
+function suffixOf(w) { const m = String(w).toLowerCase().match(/(tion|sion|ment|ness|ance|ence|ous|ive|ize|ise|ify|ally|ical|ship|able|ible)$/); return m ? m[1] : ''; }
+function overlaps(s, e, used) { return used.some(u => s < u.e && e > u.s); }
+
+function makeItem(entry, word, start, lang) {
+  return { key: entry.word.toLowerCase(), word: word, base: entry.word, start:start, end:start + word.length,
+    type: entry.type, level: entry.level, tr:entry.tr, mean:entry.mean, ex:entry.ex, syn:entry.syn, ant:entry.ant, heuristic:false };
+}
+function heuristicItem(rawWord, start, lang) {
+  const w = rawWord.replace(/[^A-Za-z'-]/g, '');
+  const suf = suffixOf(w);
+  const mean = {
+    ru: 'Сложное слово' + (suf ? ' с суффиксом -' + suf : '') + '. Точное значение уточните словарём или подключите Gemini-ключ.',
+    en: 'Advanced word' + (suf ? ' with the suffix -' + suf : '') + '. Check a dictionary or connect a Gemini key for an exact definition.',
+    ky: 'Татаал сөз' + (suf ? ', -' + suf + ' мүчөсү менен' : '') + '. Так маанисин сөздүктөн текшериңиз же Gemini ачкычын кошуңуз.'
+  };
+  return { key:w.toLowerCase(), word:w, base:w.toLowerCase(), start:start, end:start + w.length, type:'word', level:guessLevel(w),
+    tr:{ru:'—',en:'—',ky:'—'}, mean:mean, ex:w + ' — ' + ({ ru:'пример из вашего текста', en:'example from your text', ky:'текстиңизден мисал' }[lang] || 'example') + '.', syn:[], ant:[], heuristic:true };
+}
+function analyzeLocal(raw, lang) {
+  const text = String(raw || '');
+  const lower = text.toLowerCase();
+  const items = [], used = [];
+  LEX.forEach(entry => {
+    let from = 0, idx;
+    while ((idx = lower.indexOf(entry.word.toLowerCase(), from)) !== -1) {
+      if (!overlaps(idx, idx + entry.word.length, used)) {
+        items.push(makeItem(entry, text.slice(idx, idx + entry.word.length), idx, lang));
+        used.push({ s:idx, e:idx + entry.word.length });
+      }
+      from = idx + 1;
+    }
+  });
+  // additional phrasal verbs not in the base list
+  const re = /\b([a-z]{3,10})\s+(up|out|off|on|in|over|into|away|through|down)\b/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const s = m.index, e = s + m[0].length;
+    if (!overlaps(s, e, used) && contentWords(m[0]).length >= 2) {
+      const entry = { word:m[0].toLowerCase(), tr:{ru:'разобраться / выполнить',en:'understand / complete',ky:'түшүнүү / аткаруу'},
+        mean:{ru:'Фразовый глагол: значение зависит от глагола и частицы.',en:'Phrasal verb: meaning comes from the verb and the particle.',ky:'Фразовый этиш: мааниси этиштен жана бөлүкчөдөн көз каранды.'},
+        ex:m[0] + ' — from your text.', syn:['figure out','handle'], ant:['ignore','miss'], type:'phrasal', level:'B2' };
+      items.push(makeItem(entry, m[0], s, lang)); used.push({ s:s, e:e });
+    }
+  }
+  // long academic words
+  const tokenRe = /\b[A-Za-z][A-Za-z'-]{5,}\b/g;
+  while ((m = tokenRe.exec(text)) !== null) {
+    const s = m.index, e = s + m[0].length;
+    if (STOP.has(m[0].toLowerCase()) || overlaps(s, e, used)) continue;
+    if (suffixOf(m[0]) || m[0].length >= 9) { items.push(heuristicItem(m[0], s, lang)); used.push({ s:s, e:e }); }
+  }
+  return items.sort((a, b) => a.start - b.start).slice(0, 18);
+}
+
+function extractJson(text) {
+  const clean = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+  const a = clean.indexOf('['), b = clean.lastIndexOf(']');
+  const o = clean.indexOf('{'), z = clean.lastIndexOf('}');
+  try {
+    if (a !== -1 && b > a) return JSON.parse(clean.slice(a, b + 1));
+    if (o !== -1 && z > o) return JSON.parse(clean.slice(o, z + 1));
+  } catch (e) { return null; }
+  return null;
+}
+async function callGemini(apiKey, model, prompt, image) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const parts = [{ text:prompt }];
+    if (image) parts.push({ inline_data:{ mime_type:image.mime, data:image.data } });
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model || 'gemini-2.0-flash') + ':generateContent?key=' + encodeURIComponent(apiKey);
+    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+      contents:[{ role:'user', parts:parts }], generationConfig:{ temperature:0.4, maxOutputTokens:4096 }
+    }), signal:controller.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const txt = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
+      ? json.candidates[0].content.parts.map(p => p.text || '').join('') : '';
+    if (!txt) throw new Error('empty response');
+    return txt;
+  } finally { clearTimeout(timer); }
+}
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector('script[data-ocr]')) return resolve();
+    const s = document.createElement('script'); s.src = src; s.async = true; s.dataset.ocr = '1';
+    s.onload = resolve; s.onerror = () => reject(new Error('script load failed'));
+    document.head.appendChild(s);
+  });
+}
+async function recognizeImage(dataUrl, apiKey, model, lang, onProgress) {
+  if (apiKey) {
+    const prompt = 'Extract ALL English text from this image exactly as written. Return only the raw text, no commentary.';
+    const txt = await callGemini(apiKey, model, prompt, { mime:dataUrl.split(',')[0].replace('data:',''), data:dataUrl.split(',')[1] });
+    if (!txt.trim()) throw new Error('empty OCR');
+    return { text:txt.trim(), engine:'Gemini Vision' };
+  }
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  if (!window.Tesseract) throw new Error('no OCR');
+  const result = await window.Tesseract.recognize(dataUrl, 'eng', {
+    logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(Math.round(m.progress * 100)); }
+  });
+  if (!result || !result.data || !result.data.text.trim()) throw new Error('empty OCR');
+  return { text:result.data.text.trim(), engine:'Tesseract.js' };
+}
+async function fetchYoutubeTranscript(videoId) {
+  const url = 'https://www.youtube.com/api/timedtext?v=' + encodeURIComponent(videoId) + '&lang=en&fmt=vtt';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch(url, { signal:controller.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const xml = await res.text();
+    const txt = (xml.match(/<text[^>]*>([\s\S]*?)<\/text>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join(' ').replace(/&amp;/g, '&');
+    if (!txt.trim()) throw new Error('no captions');
+    return txt.trim();
+  } finally { clearTimeout(timer); }
+}
+function parseYoutubeUrl(value) {
+  const s = String(value || '').trim();
+  let m = s.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/|m\.youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/);
+  if (!m && /^[A-Za-z0-9_-]{11}$/.test(s)) m = [s, s];
+  return m ? m[1] : null;
+}
+function highlightParts(text, items) {
+  const out = []; let pos = 0;
+  items.slice().sort((a, b) => a.start - b.start).forEach(it => {
+    if (it.start > pos) out.push({ text:text.slice(pos, it.start), key:'p' + pos });
+    out.push({ text:text.slice(Math.max(pos, it.start), it.end), key:'h' + it.start, item:it });
+    pos = Math.max(pos, it.end);
+  });
+  if (pos < text.length) out.push({ text:text.slice(pos), key:'p' + pos });
+  return out;
+}
+
+/* ============================ 4. LOCAL LEARNING ALGORITHMS ============================ */
+function buildQuestions(raw, lang, seed) {
+  const text = String(raw || '').trim();
+  const sourceWords = tokenize(text);
+  const items = analyzeLocal(text, lang).filter(i => !i.heuristic && i.tr[lang] && i.tr[lang] !== '—');
+  const questions = [];
+  const pickOptions = (correct, pool) => shuffle(unique([correct].concat(pool.filter(x => x && x.toLowerCase() !== correct.toLowerCase())))).slice(0, 4);
+  const fixOptions = opts => { while (opts.length < 3) opts.push(unique(['option','choice','answer','phrase','term'])[opts.length % 5] + ' ' + opts.length); return shuffle(opts); };
+  items.slice(0, 6).forEach((it, i) => {
+    const entry = LEX_MAP[it.key] || it;
+    const others = items.filter(x => x.key !== it.key);
+    if (i % 3 === 0) {
+      const pool = others.map(x => x.tr[lang]).filter(Boolean);
+      questions.push({ id:'q' + uid(), kind:'meaning', prompt:'"' + it.word + '" — ' + translate(lang, 'translation') + '?',
+        options:fixOptions(pickOptions(it.tr[lang], pool)), answer:it.tr[lang], word:it.word, dictTr:it.tr[lang], explanation:(entry.mean ? entry.mean[lang] : '') + ' ' + it.ex });
+    } else if (i % 3 === 1) {
+      const correct = (entry.syn && entry.syn[0]) || it.word;
+      const pool = others.flatMap(x => (LEX_MAP[x.key] || x).syn || []).concat(others.flatMap(x => (LEX_MAP[x.key] || x).ant || []));
+      questions.push({ id:'q' + uid(), kind:'synonym', prompt:' ' + translate(lang, 'synonyms') + ' → "' + it.word + '"?',
+        options:fixOptions(pickOptions(correct, pool)), answer:correct, word:it.word, dictTr:it.tr[lang], explanation:(entry.mean ? entry.mean[lang] : '') + ' ' + it.ex });
+    } else {
+      const sent = text.split(/(?<=[.!?])\s+/).find(s => s.toLowerCase().includes(it.word.toLowerCase())) || it.ex;
+      const shown = sent.replace(new RegExp(it.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '______');
+      const pool = others.map(x => x.word).filter(Boolean);
+      questions.push({ id:'q' + uid(), kind:'gap', prompt:' ' + translate(lang, 'example') + ': ' + shown,
+        options:fixOptions(pickOptions(it.word, pool)), answer:it.word, word:it.word, dictTr:it.tr[lang], explanation:(entry.mean ? entry.mean[lang] : '') + ' ' + sent });
+    }
+  });
+  if (questions.length < 4) {
+    const candidates = unique(sourceWords.filter(w => w.length > 6 && !STOP.has(w))).slice(0, 8);
+    candidates.forEach(w => {
+      if (questions.length >= 5) return;
+      const related = LEX.find(e => e.word.toLowerCase().includes(w.toLowerCase().slice(0, 5))) || LEX[questions.length % LEX.length];
+      const correct = related.tr[lang];
+      const pool = shuffle(LEX.filter(e => e !== related)).slice(0, 3).map(e => e.tr[lang]);
+      questions.push({ id:'q' + uid(), kind:'meaning', prompt:'"' + w + '" — ' + translate(lang, 'translation') + '?',
+        options:shuffle(unique([correct].concat(pool))), answer:correct, word:w, dictTr:correct,
+        explanation:(related.mean ? related.mean[lang] : '') + ' ' + translate(lang, 'heuristicNote') });
+    });
+  }
+  const seen = new Set();
+  return shuffle(questions.filter(q => { const k = q.prompt; if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, 6);
+}
+
+function findCopiedFragments(source, retell, size) {
+  const src = tokenize(source).map(w => w.toLowerCase());
+  const out = tokenize(retell).map(w => w.toLowerCase());
+  const n = size || 5;
+  const grams = {};
+  for (let i = 0; i <= src.length - n; i++) grams[src.slice(i, i + n).join(' ')] = true;
+  const hits = new Set(), frag = [];
+  let current = null;
+  for (let i = 0; i <= out.length - n; i++) {
+    const key = out.slice(i, i + n).join(' ');
+    if (grams[key]) {
+      hits.add(i); hits.add(i + n - 1);
+      if (!current) current = { start:i, end:i + n };
+      else current.end = i + n;
+    } else if (current && i > current.end) { frag.push(current); current = null; }
+  }
+  if (current) frag.push(current);
+  const allTokens = tokenize(retell);
+  return frag.map(f => allTokens.slice(f.start, f.end).join(' ')).filter(Boolean);
+}
+function evaluateRetell(source, retell, lang) {
+  const srcTokens = tokenize(source), retTokens = tokenize(retell);
+  const a = unique(contentWords(source)), b = unique(contentWords(retell));
+  const inter = a.filter(w => b.includes(w)).length;
+  const overlap = a.length && b.length ? inter / Math.min(a.length, b.length) : 0;
+  const copied = findCopiedFragments(source, retell, 5);
+  const copiedWords = copied.reduce((n, f) => n + tokenize(f).length, 0);
+  const copiedRatio = retTokens.length ? copiedWords / retTokens.length : 0;
+  const ttr = b.length ? b.length / Math.max(1, retTokens.length) : 0;
+  const hasConnectors = CONNECTORS.some(c => retell.toLowerCase().includes(c));
+  const sentences = (retell.match(/[.!?]+(?:\s|$)/g) || []).length;
+  let score = 100 - Math.min(55, copiedRatio * 170) - Math.round(overlap * 32) - (retTokens.length < 40 ? 12 : 0) - (ttr < 0.34 ? 8 : 0);
+  score = clamp(Math.round(score), 3, 100);
+  const problems = [], tips = [];
+  if (retTokens.length < 40) problems.push({ ru:'Слишком короткий пересказ: для IELTS/TOEFL ориентируйтесь на 40+ слов.', en:'Retelling is too short: aim for 40+ words in IELTS/TOEFL.', ky:'Айтып берүү өтө кыска: IELTS/TOEFL үчүн 40+ сөзгө умтулуңуз.' }[lang]);
+  if (copied.length) problems.push({ ru:'Обнаружены куски текста, почти дословно скопированные из оригинала.', en:'Some fragments are copied almost word for word from the source.', ky:'Айрым бөлүктөр баштапкы тексттен дээрлик сөзмө-сөз алынган.' }[lang]);
+  if (overlap > 0.6) problems.push({ ru:'Слишком много общих слов с оригиналом — замените их синонимами.', en:'Too much shared vocabulary with the source — replace words with synonyms.', ky:'Баштапкы текст менен орток сөздөр өтө көп — синонимдерди колдонуңуз.' }[lang]);
+  if (ttr < 0.34 && retTokens.length > 10) problems.push({ ru:'Низкое лексическое разнообразие: повторяете одни и те же слова.', en:'Low lexical variety: the same words keep repeating.', ky:'Лексикалык ар түрдүүлүк төмөн: бир эле сөздөр кайталанып жатат.' }[lang]);
+  if (!hasConnectors) problems.push({ ru:'Нет связок (however, moreover, therefore), которые структурируют академическую речь.', en:'No linking words (however, moreover, therefore) to structure the answer.', ky:'Жоопту түзүүчү байланыштыргыч сөздөр жок (however, moreover, therefore).' }[lang]);
+  tips.push({ ru:'Используйте синонимы: ' + unique(itemsWords(source).slice(0, 4)).join(', ') + ' → подберите другие слова.', en:'Use synonyms for: ' + unique(itemsWords(source).slice(0, 4)).join(', ') + ' — replace them with alternatives.', ky:'Синонимдерди колдонуңуз: ' + unique(itemsWords(source).slice(0, 4)).join(', ') + ' — башка сөздөр менен алмаштырыңыз.' }[lang]);
+  tips.push({ ru:'Структура IELTS: тезис → аргумент → пример → вывод. Добавьте "In conclusion, ...".', en:'IELTS structure: claim → argument → example → conclusion. Add "In conclusion, ...".', ky:'IELTS түзүмү: тезис → аргумент → мисал → жыйынтык. "In conclusion, ..." кошуңуз.' }[lang]);
+  tips.push({ ru:'TOEFL ценит точность: переформулируйте идею простыми словами, не меняя смысл.', en:'TOEFL rewards precision: rephrase the idea in simpler words without changing meaning.', ky:'TOEFL тактыкты баалайт: маанини өзгөртпөй, идеяны жөнөкөй сөздөр менен айтып бериңиз.' }[lang]);
+  if (!hasConnectors) tips.push({ ru:'Добавьте 2–3 связки: Moreover, In addition, Nevertheless, As a result.', en:'Add 2–3 linkers: Moreover, In addition, Nevertheless, As a result.', ky:'2–3 байланыштыргыч кошуңуз: Moreover, In addition, Nevertheless, As a result.' }[lang]);
+  if (sentences < 3) tips.push({ ru:'Разбейте мысль на 3–4 предложения разной длины — это повышает оценку за грамматику.', en:'Split your idea into 3–4 sentences of different lengths to improve your grammar score.', ky:'Ойду ар кандай узундуктагы 3–4 сүйлөмгө бөлүңүз — грамматика баасы жогорулайт.' }[lang]);
+  return { score, overlap:Math.round(overlap * 100), copied, problems, tips, wordCount:retTokens.length, sentences };
+}
+function itemsWords(text) { return contentWords(text).filter(w => LEX_MAP[w] || suffixOf(w)); }
+function improveLocally(source, retell, lang) {
+  let out = String(retell || '').trim();
+  analyzeLocal(source, lang).forEach(it => {
+    if (it.heuristic || !it.syn || !it.syn[0]) return;
+    const re = new RegExp('\\b' + it.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    if (re.test(out)) out = out.replace(re, it.syn[0]);
+  });
+  if (!/(^|\s)(Moreover|Furthermore|In addition|However)(,|\s)/.test(out)) out = 'To begin with, ' + out.charAt(0).toLowerCase() + out.slice(1);
+  if (!/(In conclusion|Overall|To sum up)/.test(out)) out += ' In conclusion, this idea shows why careful analysis of sources matters in academic work.';
+  if (out.length < 120) out += ' Moreover, looking at the issue from a different perspective helps to avoid superficial judgments and makes the argument more convincing.';
+  return out;
+}
+
+const TOPICS = [
+ { keys:['conditional','if clause','second conditional','third conditional','unless','would have'],
+  title:{ru:'Условные предложения',en:'Conditional sentences',ky:'Шарттуу сүйлөмдөр'},
+  rule:{ru:'Second conditional: If + Past Simple, would + infinitive — нереальное настоящее. Third conditional: If + Past Perfect, would have + V3 — нереальное прошлое.',en:'Second conditional: If + Past Simple, would + infinitive (unreal present). Third conditional: If + Past Perfect, would have + V3 (unreal past).',ky:'Экинчи тип: If + Past Simple, would + infinitive — реалдуу эмес учур. Үчүнчү тип: If + Past Perfect, would have + V3 — өткөн.'},
+  steps:{ru:['Определите время: речь о настоящем или о прошлом?','Выберите структуру: would / would have.','Проверьте знаки препинания: запятая после if-части.','Перепишите предложение и проверьте смысловую связь.'],en:['Decide the time reference: present or past?','Choose the structure: would or would have.','Check punctuation: a comma after the if-clause.','Rewrite the sentence and check that the logic holds.'],ky:['Убакытты аныктаңыз: учурбу же өткөнбү?','Түзүлүштү тандаңыз: would же would have.','Тыныш белгилерин текшериңиз: if бөлүгүнөн кийин үтүр.','Сүйлөмдү кайра жазып, маанисин текшериңиз.']},
+  ex:'If I had more time, I would practise speaking every day.', task:{ru:'Напишите своё предложение с if и проверьте, какое время вы использовали.',en:'Write your own sentence with if and check which tense you used.',ky:'if менен өз сүйлөмүңүздү жазып, кайсы чакты колдонгондугуңузду текшериңиз.'} },
+ { keys:['ielts','writing task 2','essay','introduction','thesis'],
+  title:{ru:'IELTS Writing Task 2',en:'IELTS Writing Task 2',ky:'IELTS Writing Task 2'},
+  rule:{ru:'Сильное вступление: перефразируйте тему своими словами, дайте общий ответ на вопрос и обозначьте позицию. Не копируйте формулировку задания.',en:'A strong introduction paraphrases the question, gives a general answer and states your position. Never copy the prompt word for word.',ky:'Жакшы киришүү суроону өз сөзү менен айтып, жалпы жоопту жана позицияны билдирет. Тапшырманы сөзмө-сөз көчүрбөңүз.'},
+  steps:{ru:['Определите тип вопроса: согласие, обсуждение преимуществ и недостатков или два вопроса.','Перефразируйте тему минимум 3 синонимами.','Сформулируйте thesis statement — вашу позицию.','Запланируйте 2.body-абзаца: по одной идее и примеру в каждом.'],en:['Identify the question type: agree/disagree, advantages/disadvantages or two-part.','Paraphrase the topic using at least three synonyms.','Write a clear thesis statement with your position.','Plan two body paragraphs: one idea and one example in each.'],ky:['Суроонун түрүн аныктаңыз: макул/макул эмес, жакшы/жаман жактары же эки суроо.','Теманы кеминде 3 синоним менен айтып бериңиз.','Позицияңызды билдирген thesis жазыңыз.','Эки негизги абзацты пландаштырыңыз: ар биринде бир идея жана мисал.']},
+  ex:'While online learning offers flexibility, it can never fully replace classroom interaction.', task:{ru:'Напишите 2 предложения вступления к теме "Is online learning better than classroom study?"',en:'Write a 2-sentence introduction for "Is online learning better than classroom study?"',ky:'«Онлайн окуу класстагы окуудан жакшыбы?» деген темага 2 сүйлөмдүк киришүү жазыңыз.'} },
+ { keys:['article','a an the','preposition','in on at','grammar','sentence',' tense'],
+  title:{ru:'Грамматический разбор предложения',en:'Grammar sentence check',ky:'Сүйлөмдү грамматикалык талдоо'},
+  rule:{ru:'Проверяйте предложения по четырём осям: время, артикли, предлоги и порядок слов. Артикль the — для известного/уникального объекта, a/an — для первого упоминания.',en:'Check any sentence on four axes: tense, articles, prepositions and word order. Use "the" for known/unique things and "a/an" for a first mention.',ky:'Сүйлөмдү төрт багыт боюнча текшериңиз: чак, артикль, предлог жана сөз тартиби. "the" белгилүү нерсеге, "a/an" биринчи эскерүүдө колдонулат.'},
+  steps:{ru:['Найдите сказуемое и определите время.','Проверьте каждое существительное: нужен ли артикль и какой.','Сверьте предлоги смыслу (in — месяцы, on — дни, at — время).','Прочитайте вслух: неестественные места часто указывают на ошибку.'],en:['Find the verb and determine its tense.','Check every noun: does it need an article, and which one?','Match prepositions to meaning (in for months, on for days, at for times).','Read it aloud: awkward spots often reveal mistakes.'],ky:['Этишти таап, чагын аныктаңыз.','Ар бир зат атоочту текшериңиз: артикль керекпи?','Предлогдорду маанисине дал келтириңиз (in — айлар, on — күндөр, at — убакыт).','Үн чыгарып окуңуз: табигый эмес жерлер катаны көрсөтөт.']},
+  ex:'She has been studying at the university since September.', task:{ru:'Проверьте своё предложение по четырём пунктам и напишите исправленный вариант.',en:'Check your own sentence against the four points and write a corrected version.',ky:'Өз сүйлөмүңүздү төрт пункт боюнча текшерип, оңдолгон вариантын жазыңыз.'} },
+ { keys:['vocabulary','synonym','word','paraphrase','meaning','.toefl'],
+  title:{ru:'Лексика и перефразирование',en:'Vocabulary and paraphrasing',ky:'Лексика жана кайра айтуу'},
+  rule:{ru:'Парафраз — это смена лексики и структуры при сохранении смысла. Меняйте слово на синоним, часть речи или порядок-clause, но не теряйте логику.',en:'Paraphrasing means changing vocabulary and structure while keeping meaning: use a synonym, change the word class, or reorder clauses without losing logic.',ky:'Парафраз — маанини сактап, лексиканы жана түзүлүштү өзгөртүү. Синоним, сөз түрү же сөз тартиби өзгөрүшү мүмкүн.'},
+  steps:{ru:['Выделите ключевые слова и найдите к ним синонимы.','Замените хотя бы одно существительное на глагол или прилагательное.','Измените порядок частей сложного предложения.','Сверьте: смысл исходного сообщения сохранился?'],en:['Underline the key words and find synonyms.','Replace at least one noun with a verb or adjective.','Reorder the clauses of a complex sentence.','Verify that the original meaning is preserved.'],ky:['Негизги сөздөрдү белгилеп, синонимдерди табыңыз.','Кеминде бир зат атоочту этишке же сын аточка алмаштырыңыз.','Татаал сүйлөмдүн бөлүктөрүнүн тартибин өзгөртүңүз.','Маани сакталганын текшериңиз.']},
+  ex:'The number increased significantly → There was a substantial rise in the number.', task:{ru:'Перефразируйте одно предложение из вашего текста, заменив минимум два слова.',en:'Paraphrase one sentence from your text, replacing at least two words.',ky:'Текстиңизден бир сүйлөмдү кайра айтып, кеминде эки сөздү алмаштырыңыз.'} }
+];
+function answerHomework(text, image, lang, aiText) {
+  if (aiText) {
+    const parts = aiText.split(/\|\|\|/).map(s => s.trim()).filter(Boolean);
+    return { title:'', blocks:[
+      { label:translate(lang,'rule'), body:parts[0] || translate(lang,'rule') + ': —' },
+      { label:translate(lang,'plan'), body:parts[1] || '—' },
+      { label:translate(lang,'solution'), body:parts[2] || '—' },
+      { label:translate(lang,'checkQuestion'), body:parts[3] || '—' }
+    ]};
+  }
+  const low = String(text || '').toLowerCase();
+  let topic = TOPICS.find(t => t.keys.some(k => low.includes(k))) || TOPICS[3];
+  if (image && !text.trim()) {
+    return { title:topic.title[lang], blocks:[
+      { label:translate(lang,'rule'), body:(topic.rule[lang] || '') + '\n\n' + translate(lang,'cannotSeeImage') },
+      { label:translate(lang,'plan'), body:(topic.steps[lang] || []).map((s,i) => (i+1) + '. ' + s).join('\n') },
+      { label:translate(lang,'solution'), body:'— ' + translate(lang,'cannotSeeImage') },
+      { label:translate(lang,'checkQuestion'), body:topic.task[lang] }
+    ]};
+  }
+  return { title:topic.title[lang], blocks:[
+    { label:translate(lang,'rule'), body:topic.rule[lang] },
+    { label:translate(lang,'plan'), body:(topic.steps[lang] || []).map((s,i) => (i+1) + '. ' + s).join('\n') },
+    { label:translate(lang,'solution'), body:(topic.ex || '') + '\n' + translate(lang,'hwFootnote') },
+    { label:translate(lang,'checkQuestion'), body:topic.task[lang] }
+  ]};
+}
+
+/* ============================ 5. UI PRIMITIVES ============================ */
+function Icon({ name, size = 18, className = '', style = {} }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.innerHTML = '';
+    const L = window.lucide;
+    const pascal = String(name).split('-').map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('');
+    try {
+      const icon = L && L.icons ? (L.icons[pascal] || L.icons[name] || L.icons.CircleHelp) : null;
+      if (!icon || !L.createElement) { el.textContent = '•'; return; }
+      const svg = L.createElement(icon);
+      svg.setAttribute('width', String(size)); svg.setAttribute('height', String(size)); svg.setAttribute('stroke-width', '2');
+      el.appendChild(svg);
+    } catch (e) { el.textContent = '•'; }
+  }, [name, size]);
+  return <span ref={ref} className={'ic ' + className} style={{ width:size, height:size, ...style }} />;
+}
+function Btn({ children, onClick, variant = 'ghost', icon, size, disabled, title, type = 'button', className = '' }) {
+  return <button type={type} title={title} disabled={disabled} onClick={onClick}
+    className={'btn btn-' + variant + (size === 'sm' ? ' btn-sm' : '') + ' ' + className}>{icon ? <Icon name={icon} size={size === 'sm' ? 14 : 16} /> : null}{children}</button>;
+}
+function Panel({ title, subtitle, icon, right, children, className = '' }) {
+  return <section className={'glass p-4 sm:p-6 fade-up ' + className}>
+    {(title || right) && <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+      <div className="flex items-start gap-3 min-w-0">
+        {icon && <div className="h-10 w-10 rounded-xl grad flex items-center justify-center flex-none shadow-lg shadow-purple-900/30"><Icon name={icon} size={20} /></div>}
+        <div className="min-w-0"><h2 className="text-lg sm:text-xl font-bold tracking-tight">{title}</h2>{subtitle && <p className="text-xs sm:text-sm text-slate-400 mt-1">{subtitle}</p>}</div>
+      </div>
+      {right}
+    </div>}
+    {children}
+  </section>;
+}
+function Empty({ icon = 'info', text }) {
+  return <div className="text-center py-10 text-slate-400"><Icon name={icon} size={34} className="mx-auto mb-3 opacity-60" /><p className="text-sm">{text}</p></div>;
+}
+function Gauge({ value, label }) {
+  const r = 52, c = 2 * Math.PI * r;
+  return <div className="relative h-36 w-36 flex-none">
+    <svg viewBox="0 0 130 130" className="h-full w-full -rotate-90">
+      <circle cx="65" cy="65" r={r} fill="none" stroke="rgba(255,255,255,.09)" strokeWidth="10" />
+      <circle className="gauge" cx="65" cy="65" r={r} fill="none" stroke={value >= 75 ? '#34d399' : value >= 50 ? '#fbbf24' : '#fb7185'} strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
+    </svg>
+    <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-3xl font-black grad-text">{value}%</span><span className="text-[11px] text-slate-400">{label}</span></div>
+  </div>;
+}
+function Toast({ toast, t }) {
+  if (!toast) return null;
+  const color = toast.kind === 'error' ? 'border-rose-400/40 bg-rose-950/80' : toast.kind === 'warn' ? 'border-amber-400/40 bg-amber-950/80' : 'border-emerald-400/40 bg-emerald-950/80';
+  return <div className={'fixed bottom-5 right-5 z-[100] max-w-sm glass-2 px-4 py-3 text-sm flex items-start gap-2 shadow-2xl ' + color} role="status">
+    <Icon name={toast.kind === 'error' ? 'circle-alert' : toast.kind === 'warn' ? 'triangle-alert' : 'circle-check'} size={17} className="mt-0.5" />
+    <span>{toast.msg}</span>
+  </div>;
+}
+
+/* ============================ 6. APP STATE + SHARED ACTIONS ============================ */
+const NAV = [
+ { id:'analyze', key:'navAnalyze', icon:'scan-text' },
+ { id:'dict', key:'navDict', icon:'book-marked' },
+ { id:'flash', key:'navFlashcards', icon:'layers-3' },
+ { id:'rewrite', key:'navRewrite', icon:'pen-line' },
+ { id:'homework', key:'navHomework', icon:'message-circle-question' },
+ { id:'quiz', key:'navQuiz', icon:'clipboard-check' }
+];
+async function copyToClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
+    catch (err) { return false; }
+  }
+}
+function App() {
+  const [lang, setLang] = useState(() => { const v = loadLS('lang', 'ru'); return I18N[v] ? v : 'ru'; });
+  const [apiKey, setApiKey] = useState(() => loadLS('apiKey', ''));
+  const [model, setModel] = useState(() => loadLS('model', 'gemini-2.0-flash'));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [keyDraft, setKeyDraft] = useState(apiKey);
+  const [modelDraft, setModelDraft] = useState(model);
+  const [view, setView] = useState('analyze');
+  const [toast, setToast] = useState(null);
+  const [dict, setDict] = useState(() => { const v = loadLS('dictionary', []); return Array.isArray(v) ? v : []; });
+
+  // analyzer state
+  const [aTab, setATab] = useState('text');
+  const [aText, setAText] = useState('');
+  const [aImage, setAImage] = useState(null);
+  const [aOcrText, setAOcrText] = useState('');
+  const [aOcrStatus, setAOcrStatus] = useState('');
+  const [aOcrProgress, setAOcrProgress] = useState(0);
+  const [aOcrBusy, setAOcrBusy] = useState(false);
+  const [aYtUrl, setAYtUrl] = useState('');
+  const [aYtStatus, setAYtStatus] = useState(null);
+  const [aYtVideoId, setAYtVideoId] = useState('');
+  const [aYtManual, setAYtManual] = useState('');
+  const [aYtBusy, setAYtBusy] = useState(false);
+  const [analysisItems, setAnalysisItems] = useState([]);
+  const [analysisSource, setAnalysisSource] = useState('');
+  const [aBusy, setABusy] = useState(false);
+  const [currentText, setCurrentText] = useState('');
+
+  // dictionary state
+  const [dQuery, setDQuery] = useState('');
+  const [dFilter, setDFilter] = useState('all');
+  const [dForm, setDForm] = useState({ word:'', tr:'', mean:'' });
+  const [dEdit, setDEdit] = useState(null);
+
+  // flashcards state
+  const [fOrder, setFOrder] = useState([]);
+  const [fIndex, setFIndex] = useState(0);
+  const [fFlipped, setFFlipped] = useState(false);
+
+  // retelling state
+  const [rSource, setRSource] = useState('');
+  const [rText, setRText] = useState('');
+  const [rResult, setRResult] = useState(null);
+  const [rBusy, setRBusy] = useState(false);
+
+  // homework state
+  const [hMessages, setHMessages] = useState([]);
+  const [hInput, setHInput] = useState('');
+  const [hImage, setHImage] = useState(null);
+  const [hBusy, setHBusy] = useState(false);
+  const hChatEnd = useRef(null);
+
+  // quiz state
+  const [qSource, setQSource] = useState('');
+  const [qQuestions, setQQuestions] = useState([]);
+  const [qAnswers, setQAnswers] = useState({});
+  const [qChecked, setQChecked] = useState(false);
+
+  const t = useCallback((k, v) => translate(lang, k, v), [lang]);
+  const notify = useCallback((msg, kind = 'ok') => setToast({ msg, kind, id:uid() }), []);
+
+  useEffect(() => saveLS('lang', lang), [lang]);
+  useEffect(() => saveLS('apiKey', apiKey), [apiKey]);
+  useEffect(() => saveLS('model', model), [model]);
+  useEffect(() => saveLS('dictionary', dict), [dict]);
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 3800); return () => clearTimeout(id); }, [toast]);
+  useEffect(() => { if (settingsOpen) { setKeyDraft(apiKey); setModelDraft(model); } }, [settingsOpen, apiKey, model]);
+  useEffect(() => { if (hChatEnd.current && typeof hChatEnd.current.scrollIntoView === 'function') hChatEnd.current.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, [hMessages, hBusy, view]);
+  useEffect(() => {
+    const ids = dict.map(d => d.id).sort().join(',');
+    if (ids !== fOrder.slice().sort().join(',') && dict.length) { setFOrder(shuffle(dict.map(d => d.id))); setFIndex(0); setFFlipped(false); }
+    else if (!dict.length && fOrder.length) { setFOrder([]); setFIndex(0); }
+  }, [dict]);
+
+  const addWord = useCallback((item) => {
+    const w = String(item && (item.word || item.base) || '').trim();
+    if (!w) { notify(t('fillWord'), 'warn'); return false; }
+    if (dict.some(d => d.word.toLowerCase() === w.toLowerCase())) { notify(t('duplicateWord'), 'warn'); return false; }
+    const entry = LEX_MAP[w.toLowerCase()] || (item && item.key && LEX_MAP[item.key]) || null;
+    const langTr = item && item.tr ? (item.tr[lang] || item.tr.ru || item.tr.en || '') : '';
+    const langMean = item && item.mean ? (item.mean[lang] || item.mean.ru || item.mean.en || '') : '';
+    const rec = {
+      id:uid(), word:w,
+      tr:String(item && item.trOverride || langTr || (entry ? entry.tr[lang] : '') || ''),
+      mean:String(item && item.meanOverride || langMean || (entry ? entry.mean[lang] : '') || ''),
+      ex:String(item && item.ex || (entry ? entry.ex : '') || ''),
+      syn:Array.isArray(item && item.syn) ? item.syn : (entry ? entry.syn : []),
+      ant:Array.isArray(item && item.ant) ? item.ant : (entry ? entry.ant : []),
+      type:(item && item.type) || (entry ? entry.type : 'word'), level:(item && item.level) || (entry ? entry.level : guessLevel(w)),
+      status:'learning', addedAt:Date.now()
+    };
+    setDict(prev => [rec].concat(prev));
+    notify(t('savedToDict'));
+    return true;
+  }, [dict, lang, notify, t]);
+
+  const go = useCallback((id) => { setView(id); window.scrollTo({ top:0, behavior:'smooth' }); }, []);
+
+  /* ---------- analyzer actions ---------- */
+  const runAnalysis = useCallback(async (raw, quiet) => {
+    const text = String(raw || '').trim();
+    if (words(text).length < 3) { notify(t('tooShort'), 'warn'); return; }
+    setABusy(true);
+    let items = analyzeLocal(text, lang);
+    let usedAI = false;
+    if (apiKey) {
+      try {
+        const prompt = 'Analyze this English text for IELTS/TOEFL learners. Return ONLY a JSON array (no markdown) of 3-8 important advanced words, idioms or phrasal verbs exactly as they appear in the text. Each object: {"word":"exact text","translation":{"ru":"...","en":"...","ky":"..."},"meaning":{"ru":"...","en":"...","ky":"..."},"example":"short English sentence","synonyms":["..."],"antonyms":["..."],"type":"word|idiom|phrasal","level":"B1|B2|C1"}. Text: ' + text.slice(0, 3000);
+        const out = await callGemini(apiKey, model, prompt);
+        const arr = extractJson(out);
+        if (Array.isArray(arr) && arr.length) {
+          const lower = text.toLowerCase();
+          const aiItems = arr.map(o => {
+            const w = String(o.word || '').trim(); const start = lower.indexOf(w.toLowerCase());
+            if (!w || start < 0 || overlaps(start, start + w.length, items.map(i => ({ s:i.start, e:i.end })))) return null;
+            const asObj = v => typeof v === 'string' ? { ru:v, en:v, ky:v } : (v && typeof v === 'object' ? v : { ru:'', en:'', ky:'' });
+            return { key:w.toLowerCase(), word:text.substr(start, w.length), base:w.toLowerCase(), start:start, end:start + w.length,
+              type:['idiom','phrasal'].includes(o.type) ? o.type : 'word', level:o.level || guessLevel(w),
+              tr:asObj(o.translation), mean:asObj(o.meaning), ex:String(o.example || ''),
+              syn:Array.isArray(o.synonyms) ? o.synonyms : [], ant:Array.isArray(o.antonyms) ? o.antonyms : [], heuristic:false };
+          }).filter(Boolean);
+          if (aiItems.length) { items = items.concat(aiItems).sort((x, y) => x.start - y.start).slice(0, 18); usedAI = true; }
+        }
+      } catch (e) { notify(t('aiErrorFallback'), 'warn'); }
+    }
+    setAnalysisSource(text); setAnalysisItems(items); setCurrentText(text); setABusy(false);
+    if (!quiet) notify(usedAI ? t('ok') : (items.length ? t('found') + ': ' + items.length : t('noItems')), items.length ? 'ok' : 'warn');
+  }, [apiKey, lang, model, notify, t]);
+
+
+  const onImageFile = (file) => {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { notify(t('imageBadType'), 'error'); return; }
+    if (file.size > 10 * 1024 * 1024) { notify(t('imageTooBig'), 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { setAImage({ name:file.name, dataUrl:reader.result }); setAOcrText(''); setAOcrStatus(''); notify(t('imageAttached')); };
+    reader.onerror = () => notify(t('error'), 'error');
+    reader.readAsDataURL(file);
+  };
+  const doOcr = async () => {
+    if (!aImage) { notify(t('dropHint'), 'warn'); return; }
+    if (!apiKey) notify(t('ocrNoKey'), 'info');
+    setAOcrBusy(true); setAOcrStatus(t('ocrWorking')); setAOcrProgress(0);
+    try {
+      const res = await recognizeImage(aImage.dataUrl, apiKey, model, lang, setAOcrProgress);
+      setAOcrText(res.text); setAOcrStatus(t('ok') + ' · ' + res.engine); notify(t('ok'));
+    } catch (e) { setAOcrStatus(t('ocrFail')); notify(t('ocrFail'), 'warn'); }
+    finally { setAOcrBusy(false); }
+  };
+  const doYoutube = async () => {
+    const id = parseYoutubeUrl(aYtUrl);
+    if (!id) { setAYtStatus({ kind:'error', text:t('ytInvalid') }); setAYtVideoId(''); notify(t('ytInvalid'), 'warn'); return; }
+    setAYtVideoId(id); setAYtBusy(true);
+    setAYtStatus({ kind:'info', text:t('ytValid') + ' ' + id + '. ' + t('ytFetching') });
+    try {
+      const subs = await fetchYoutubeTranscript(id);
+      setAYtManual(subs); setAYtStatus({ kind:'ok', text:t('ytValid') + ' ' + id + ' · ' + t('ok') });
+      notify(t('ok'));
+    } catch (e) {
+      setAYtStatus({ kind:'warn', text:t('ytValid') + ' ' + id + '. ' + t('ytCors') });
+      notify(t('networkError'), 'warn');
+    } finally { setAYtBusy(false); }
+  };
+
+  /* ---------- retelling actions ---------- */
+  const doRetellCheck = async () => {
+    if (!rSource.trim()) { notify(t('srcEmpty'), 'warn'); return; }
+    if (words(rText).length < 3) { notify(t('retellEmpty'), 'warn'); return; }
+    setRBusy(true);
+    let res = evaluateRetell(rSource, rText, lang);
+    if (apiKey) {
+      try {
+        const prompt = 'You are an IELTS/TOEFL examiner. Compare the ORIGINAL text with the STUDENT RETELLING. Reply with JSON only: {"score":0-100,"problems":["..."],"tips":["..."],"improved":"better paraphrase in English"}. Write problems and tips in ' + (lang === 'ru' ? 'Russian' : lang === 'ky' ? 'Kyrgyz' : 'English') + '. ORIGINAL: ' + rSource.slice(0, 2500) + ' RETELLING: ' + rText.slice(0, 2500);
+        const out = await callGemini(apiKey, model, prompt); const j = extractJson(out);
+        if (j && typeof j === 'object') {
+          res = { ...res, score:clamp(Number(j.score) || res.score, 0, 100),
+            problems:Array.isArray(j.problems) && j.problems.length ? j.problems : res.problems,
+            tips:Array.isArray(j.tips) && j.tips.length ? j.tips : res.tips,
+            improved:typeof j.improved === 'string' && j.improved.trim() ? j.improved.trim() : res.improved };
+        }
+      } catch (e) { notify(t('aiErrorFallback'), 'warn'); }
+    }
+    if (!res.improved) res.improved = improveLocally(rSource, rText, lang);
+    setRResult(res); setRBusy(false); notify(t('ok'));
+  };
+
+  /* ---------- homework actions ---------- */
+  const doHomework = async () => {
+    const text = hInput.trim();
+    if (!text && !hImage) { notify(t('needMessage'), 'warn'); return; }
+    const userMsg = { id:uid(), role:'user', text:text || t('imageAttached'), image:hImage && hImage.dataUrl };
+    setHMessages(prev => prev.concat(userMsg)); setHInput(''); setHImage(null); setHBusy(true);
+    let aiText = '';
+    if (apiKey) {
+      try {
+        const prompt = 'You are a patient IELTS/TOEFL tutor. First teach the rule and give a step-by-step plan, then guide the student towards the solution without just giving a bare answer. Write in ' + (lang === 'ru' ? 'Russian' : lang === 'ky' ? 'Kyrgyz' : 'English') + '. Separate four parts with the exact delimiter ||| : (1) rule, (2) numbered steps, (3) guided help with the task, (4) a self-check question. Task: ' + text.slice(0, 2000);
+        aiText = await callGemini(apiKey, model, prompt, hImage ? { mime:hImage.dataUrl.split(',')[0].replace('data:',''), data:hImage.dataUrl.split(',')[1] } : null);
+      } catch (e) { notify(t('aiErrorFallback'), 'warn'); }
+    }
+    const answer = answerHomework(text, hImage, lang, aiText);
+    setHMessages(prev => prev.concat({ id:uid(), role:'assistant', answer }));
+    setHBusy(false);
+  };
+
+  /* ---------- quiz actions ---------- */
+  const doGenerateQuiz = () => {
+    const text = qSource.trim();
+    if (words(text).length < 8) { notify(t('quizEmpty'), 'warn'); return; }
+    const qs = buildQuestions(text, lang, Date.now());
+    if (!qs.length) { notify(t('quizReady'), 'warn'); return; }
+    setQQuestions(qs); setQAnswers({}); setQChecked(false); notify(t('ok'));
+  };
+  const doCheckQuiz = () => {
+    if (!qQuestions.length) { notify(t('quizReady'), 'warn'); return; }
+    if (qQuestions.some(q => !qAnswers[q.id])) { notify(t('answerAll'), 'warn'); return; }
+    setQChecked(true);
+    const right = qQuestions.filter(q => qAnswers[q.id] === q.answer).length;
+    notify(t('scoreOut') + ': ' + right + ' / ' + qQuestions.length, right === qQuestions.length ? 'ok' : 'info');
+  };
+
+  return (
+    <div className="min-h-screen pb-16">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080b18]/85 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3 mr-auto min-w-0">
+            <div className="h-10 w-10 rounded-xl grad flex items-center justify-center flex-none shadow-lg shadow-purple-900/40"><Icon name="graduation-cap" size={22} /></div>
+            <div className="min-w-0"><div className="text-base font-black leading-tight grad-text">{t('appName')}</div><div className="text-[10px] text-slate-400 truncate">{t('appTag')}</div></div>
+          </div>
+          <div className="hidden sm:flex items-center gap-2 chip py-1.5"><Icon name={apiKey ? 'sparkles' : 'bot'} size={14} />{apiKey ? t('aiBadge') : t('demoBadge')}</div>
+          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+            <Icon name="globe" size={14} className="ml-2 text-slate-400" />
+            {[['ru','RU'],['en','EN'],['ky','KG']].map(([code, label]) => <button key={code} onClick={() => setLang(code)}
+              className={'rounded-lg px-2.5 py-1.5 text-xs font-bold transition ' + (lang === code ? 'grad text-white' : 'text-slate-400 hover:text-white')}>{label}</button>)}
+          </div>
+          <Btn icon="settings-2" variant="ghost" size="sm" onClick={() => setSettingsOpen(true)} title={t('settings')}><span className="hidden md:inline">{t('settings')}</span></Btn>
+        </div>
+        <nav className="max-w-7xl mx-auto px-3 sm:px-5 pb-2 flex gap-1.5 overflow-x-auto scroll-thin">
+          {NAV.map(n => <button key={n.id} onClick={() => go(n.id)}
+            className={'flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ' + (view === n.id ? 'bg-white/12 text-white shadow-inner' : 'text-slate-400 hover:bg-white/5 hover:text-white')}>
+            <Icon name={n.icon} size={16} />{t(n.key)}</button>)}
+        </nav>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-3 sm:px-5 py-6 space-y-5">
+        {view === 'analyze' && <>
+          <Panel title={t('textTitle')} subtitle={t('textSub')} icon="scan-text" right={<div className="flex gap-2"><Btn size="sm" icon="file-text" onClick={() => { setAText(SAMPLE_TEXT); setCurrentText(SAMPLE_TEXT); notify(t('exampleLoaded')); }}>{t('loadExample')}</Btn><Btn size="sm" icon="eraser" onClick={() => { setAText(''); setAnalysisItems([]); setAnalysisSource(''); }}>{t('clear')}</Btn></div>}>
+            <div className="flex flex-wrap gap-2 mb-4">
+              {[['text','type',t('tabText')],['image','image',t('tabImage')],['youtube','youtube',t('tabYoutube')]].map(([id, icon, label]) => <button key={id} onClick={() => setATab(id)}
+                className={'flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold border transition ' + (aTab === id ? 'border-purple-400/50 bg-purple-500/15 text-white' : 'border-white/10 bg-white/[.03] text-slate-400 hover:text-white')}>
+                <Icon name={icon} size={16} />{label}</button>)}
+            </div>
+            {aTab === 'text' && <div className="space-y-3">
+              <textarea className="inp min-h-[170px]" value={aText} onChange={e => setAText(e.target.value)} placeholder={t('textPlaceholder')} />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-slate-500">{words(aText).length} {t('wordsCount')} · {aText.length} {t('charsCount')}</span>
+                <Btn variant="primary" icon={aBusy ? 'loader-circle' : 'sparkles'} disabled={aBusy} onClick={() => runAnalysis(aText)}>{aBusy ? t('analyzing') : t('analyze')}</Btn>
+              </div>
+            </div>}
+            {aTab === 'image' && <div className="grid lg:grid-cols-2 gap-5">
+              <div>
+                <label className="flex flex-col items-center justify-center gap-3 min-h-[190px] rounded-2xl border-2 border-dashed border-white/15 bg-white/[.025] hover:border-purple-400/50 transition cursor-pointer p-5 text-center">
+                  {aImage ? <img src={aImage.dataUrl} alt="preview" className="max-h-56 max-w-full rounded-xl object-contain" /> : <><Icon name="image-plus" size={34} className="text-purple-300" /><span className="text-sm text-slate-300">{t('dropHint')}</span><span className="text-xs text-slate-500">JPG · PNG · WebP · 10 MB</span></>}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => { onImageFile(e.target.files && e.target.files[0]); e.target.value = ''; }} />
+                </label>
+                {aImage && <div className="flex flex-wrap gap-2 mt-3">
+                  <Btn variant="primary" icon={aOcrBusy ? 'loader-circle' : 'scan'} disabled={aOcrBusy} onClick={doOcr}>{aOcrBusy ? t('ocrWorking') : t('ocrBtn')}</Btn>
+                  <Btn variant="ghost" icon="trash-2" onClick={() => { setAImage(null); setAOcrText(''); setAOcrStatus(''); }}>{t('removeImage')}</Btn>
+                  <span className="text-xs text-slate-500 self-center truncate max-w-[180px]">{aImage.name}</span>
+                </div>}
+                {(aOcrBusy || aOcrStatus) && <div className="mt-3 glass-2 p-3 text-xs text-slate-300">
+                  {aOcrBusy && <div className="h-1.5 rounded bg-white/10 overflow-hidden mb-2"><div className="h-full grad transition-all" style={{ width:aOcrProgress + '%' }} /></div>}
+                  {aOcrStatus}
+                </div>}
+              </div>
+              <div className="space-y-3">
+                <label className="lbl">{t('recognizedText')}</label>
+                <textarea className="inp min-h-[190px]" value={aOcrText} onChange={e => setAOcrText(e.target.value)} placeholder={t('ocrTextPh')} />
+                <Btn variant="primary" icon="sparkles" disabled={!aOcrText.trim()} onClick={() => runAnalysis(aOcrText)}>{t('analyzeRecognized')}</Btn>
+              </div>
+            </div>}
+            {aTab === 'youtube' && <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input className="inp flex-1" value={aYtUrl} onChange={e => setAYtUrl(e.target.value)} placeholder={t('ytPlaceholder')} onKeyDown={e => { if (e.key === 'Enter') doYoutube(); }} />
+                <Btn variant="primary" icon={aYtBusy ? 'loader-circle' : 'link-2'} disabled={aYtBusy} onClick={doYoutube}>{t('checkLink')}</Btn>
+              </div>
+              {aYtStatus && <div className={'glass-2 p-4 text-sm leading-relaxed ' + (aYtStatus.kind === 'error' ? 'text-rose-300' : aYtStatus.kind === 'warn' ? 'text-amber-200' : 'text-slate-300')}>
+                <div className="flex gap-2"><Icon name={aYtStatus.kind === 'error' ? 'circle-alert' : aYtStatus.kind === 'warn' ? 'triangle-alert' : 'info'} size={17} className="mt-0.5 flex-none" /><span>{aYtStatus.text}</span></div>
+                {aYtVideoId && <img src={'https://i.ytimg.com/vi/' + aYtVideoId + '/hqdefault.jpg'} alt="thumbnail" className="mt-3 h-28 rounded-lg" />}
+              </div>}
+              <div className="grid lg:grid-cols-[1fr_auto] gap-3 items-end">
+                <div><label className="lbl">{t('ytManualLabel')}</label><textarea className="inp min-h-[130px]" value={aYtManual} onChange={e => setAYtManual(e.target.value)} placeholder={t('ytManualPlaceholder')} /></div>
+                <div className="flex flex-wrap gap-2">
+                  <Btn variant="soft" icon="file-text" onClick={() => { setAYtManual(YT_SAMPLE_TEXT); notify(t('exampleLoaded')); }}>{t('ytSample')}</Btn>
+                  <Btn variant="primary" icon="sparkles" disabled={!aYtManual.trim()} onClick={() => runAnalysis(aYtManual)}>{t('analyzeManual')}</Btn>
+                </div>
+              </div>
+            </div>}
+          </Panel>
+
+          {analysisSource && <Panel title={t('resultTitle')} subtitle={t('found') + ': ' + analysisItems.length} icon="list-checks" right={<div className="flex flex-wrap gap-2">
+            <Btn size="sm" icon="copy" onClick={async () => notify((await copyToClipboard(analysisSource)) ? t('copiedMsg') : t('error'))}>{t('copyText')}</Btn>
+            <Btn size="sm" icon="pen-line" onClick={() => { setRSource(analysisSource); go('rewrite'); }}>{t('sendToRewrite')}</Btn>
+            <Btn size="sm" variant="soft" icon="clipboard-check" onClick={() => { setQSource(analysisSource); go('quiz'); }}>{t('makeQuiz')}</Btn>
+          </div>}>
+            <div className="glass-2 p-4 leading-8 text-[15px] mb-5 whitespace-pre-wrap">
+              {highlightParts(analysisSource, analysisItems).map(p => p.item
+                ? <mark key={p.key} className="vocab" title={(p.item.tr[lang] || '') + ' · ' + (p.item.mean[lang] || '')}>{p.text}</mark>
+                : <span key={p.key}>{p.text}</span>)}
+            </div>
+            {analysisItems.length === 0 ? <Empty icon="search-x" text={t('noItems')} /> : <div className="grid md:grid-cols-2 gap-3">
+              {analysisItems.map((it, idx) => {
+                const saved = dict.some(d => d.word.toLowerCase() === it.word.toLowerCase());
+                return <div key={idx} className="glass-2 p-4 space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div><div className="flex flex-wrap items-center gap-2"><span className="font-black text-lg text-white">{it.word}</span><span className="chip chip-violet">{it.type === 'phrasal' ? t('typePhrasal') : it.type === 'idiom' ? t('typeIdiom') : t('typeWord')}</span><span className="chip chip-amber">{it.level}</span></div>
+                      {it.base && it.base.toLowerCase() !== it.word.toLowerCase() && <div className="text-[11px] text-slate-500 mt-1">{it.base}</div>}</div>
+                    <Btn size="sm" variant={saved ? 'soft' : 'primary'} icon={saved ? 'check' : 'plus'} disabled={saved} onClick={() => addWord(it)}>{saved ? t('inDict') : t('addToDict')}</Btn>
+                  </div>
+                  <div className="text-sm"><span className="text-slate-500">{t('translation')}: </span><span className="font-semibold text-purple-200">{it.tr[lang] || it.tr.en || '—'}</span></div>
+                  <p className="text-sm text-slate-300"><span className="text-slate-500">{t('meaning')}: </span>{it.mean[lang] || it.mean.en || '—'}</p>
+                  <p className="text-sm italic text-slate-400">“{it.ex}”</p>
+                  <div className="text-xs space-y-1.5">
+                    <div><span className="text-slate-500">{t('synonyms')}: </span>{it.syn.length ? it.syn.map(s => <span key={s} className="chip chip-green mr-1 mb-1">{s}</span>) : <span className="text-slate-600">—</span>}</div>
+                    <div><span className="text-slate-500">{t('antonyms')}: </span>{it.ant.length ? it.ant.map(s => <span key={s} className="chip chip-red mr-1 mb-1">{s}</span>) : <span className="text-slate-600">—</span>}</div>
+                  </div>
+                  {it.heuristic && <p className="text-[11px] text-amber-300/80">{t('heuristicNote')}</p>}
+                </div>;
+              })}
+            </div>}
+          </Panel>}
+        </>}
+
+        {view === 'dict' && <>
+          <Panel title={t('dictTitle')} subtitle={t('dictSub')} icon="book-marked" right={<div className="chip chip-violet">{dict.length} {t('wordsCount')}</div>}>
+            <div className="grid lg:grid-cols-3 gap-5">
+              <div className="glass-2 p-4 space-y-3 lg:col-span-1">
+                <h3 className="font-bold text-sm">{t('addManual')}</h3>
+                <div><label className="lbl">{t('manualWord')}</label><input className="inp" value={dForm.word} onChange={e => setDForm({ ...dForm, word:e.target.value })} placeholder={t('manualWordPh')} /></div>
+                <div><label className="lbl">{t('manualTr')}</label><input className="inp" value={dForm.tr} onChange={e => setDForm({ ...dForm, tr:e.target.value })} placeholder={t('manualTrPh')} /></div>
+                <div><label className="lbl">{t('manualMean')}</label><input className="inp" value={dForm.mean} onChange={e => setDForm({ ...dForm, mean:e.target.value })} placeholder={t('manualMeanPh')} /></div>
+                <Btn variant="primary" icon="plus" className="w-full" onClick={() => {
+                  const w = dForm.word.trim(); if (!w) { notify(t('fillWord'), 'warn'); return; }
+                  const e = LEX_MAP[w.toLowerCase()];
+                  const item = e ? { word:w, tr:e.tr, mean:e.mean, ex:e.ex, syn:e.syn, ant:e.ant, type:e.type, level:e.level,
+                    trOverride:dForm.tr.trim() || undefined, meanOverride:dForm.mean.trim() || undefined } :
+                    { word:w, tr:{ ru:dForm.tr.trim(), en:dForm.tr.trim(), ky:dForm.tr.trim() }, mean:{ ru:dForm.mean.trim(), en:dForm.mean.trim(), ky:dForm.mean.trim() },
+                      ex:'', syn:[], ant:[], type:'word', level:guessLevel(w), trOverride:dForm.tr.trim() || undefined, meanOverride:dForm.mean.trim() || undefined };
+                  if (addWord(item)) { setDForm({ word:'', tr:'', mean:'' }); if (!e) notify(t('manualHeuristic'), 'info'); }
+                }}>{t('addWord')}</Btn>
+              </div>
+              <div className="lg:col-span-2 space-y-3">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <input className="inp" value={dQuery} onChange={e => setDQuery(e.target.value)} placeholder={t('searchPh')} />
+                  <div className="flex gap-2">
+                    {[['all',t('filterAll')],['learning',t('filterLearning')],['learned',t('filterLearned')]].map(([id, label]) => <button key={id} onClick={() => setDFilter(id)}
+                      className={'flex-1 rounded-xl px-2 py-2 text-xs font-bold border transition ' + (dFilter === id ? 'border-purple-400/50 bg-purple-500/15 text-white' : 'border-white/10 text-slate-400')}>{label}</button>)}
+                  </div>
+                </div>
+                {(() => {
+                  const list = dict.filter(d => (dFilter === 'all' || d.status === dFilter) &&
+                    (d.word + ' ' + (d.tr || '') + ' ' + (d.mean || '') + ' ' + (d.syn || []).join(' ')).toLowerCase().includes(dQuery.toLowerCase()));
+                  if (!dict.length) return <Empty icon="book-open" text={t('emptyDict')} />;
+                  if (!list.length) return <Empty icon="search-x" text={t('noResults')} />;
+                  return <><div className="text-[11px] text-slate-500">{t('showing')} {list.length} / {dict.length}</div>
+                    {list.map(d => <div key={d.id} className="glass-2 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-white text-lg break-words">{d.word}</span><span className="chip chip-violet">{d.level || 'B2'}</span>
+                          <span className={'chip ' + (d.status === 'learned' ? 'chip-green' : 'chip-amber')}>{d.status === 'learned' ? t('filterLearned') : t('filterLearning')}</span></div>
+                          <div className="text-sm text-purple-200 mt-1">{d.tr || '—'}</div></div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Btn size="sm" icon={d.status === 'learned' ? 'rotate-ccw' : 'check'} variant="soft" onClick={() => setDict(prev => prev.map(x => x.id === d.id ? { ...x, status:x.status === 'learned' ? 'learning' : 'learned' } : x))}>{d.status === 'learned' ? t('markLearning') : t('markLearned')}</Btn>
+                          <Btn size="sm" icon="pencil" onClick={() => setDEdit({ ...d })}>{t('editWord')}</Btn>
+                          <Btn size="sm" icon="trash-2" variant="danger" onClick={() => { if (window.confirm(t('confirmDelete'))) { setDict(prev => prev.filter(x => x.id !== d.id)); notify(t('ok')); } }}>{t('deleteWord')}</Btn>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-2">{d.mean || '—'}</p>
+                      {d.ex && <p className="text-xs italic text-slate-500 mt-1">“{d.ex}”</p>}
+                      <div className="text-[11px] mt-2"><span className="text-slate-500">{t('synonyms')}: </span><span className="text-emerald-300/80">{(d.syn || []).join(', ') || '—'}</span> <span className="text-slate-500">· {t('antonyms')}: </span><span className="text-rose-300/80">{(d.ant || []).join(', ') || '—'}</span></div>
+                    </div>)}
+                  </>;
+                })()}
+              </div>
+            </div>
+          </Panel>
+        </>}
+
+        {view === 'flash' && <Panel title={t('flashTitle')} subtitle={t('flashSub')} icon="layers-3" right={<div className="chip chip-violet">{dict.filter(d => d.status === 'learned').length} / {dict.length} {t('filterLearned').toLowerCase()}</div>}>
+          {(() => {
+            const list = fOrder.map(id => dict.find(d => d.id === id)).filter(Boolean);
+            if (!list.length) return <Empty icon="layers-3" text={t('emptyFlash')} />;
+            const card = list[clamp(fIndex, 0, list.length - 1)];
+            const learned = list.filter(d => d.status === 'learned').length;
+            return <div className="max-w-2xl mx-auto space-y-4">
+              <div><div className="flex justify-between text-xs text-slate-400 mb-2"><span>{t('cardCounter')} {clamp(fIndex, 0, list.length - 1) + 1} / {list.length}</span><span>{t('progress')}: {Math.round(learned / list.length * 100)}%</span></div>
+                <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full grad transition-all" style={{ width:(learned / list.length * 100) + '%' }} /></div></div>
+              <div className="card-flip h-[320px]" onClick={() => setFFlipped(v => !v)}>
+                <div className={'card-inner relative w-full h-full ' + (fFlipped ? 'flipped' : '')}>
+                  <div className="card-face absolute inset-0 glass-2 flex flex-col items-center justify-center gap-4 p-6 cursor-pointer text-center">
+                    <span className="chip chip-violet">{card.level || 'B2'}</span>
+                    <div className="text-3xl sm:text-4xl font-black grad-text break-words">{card.word}</div>
+                    <div className="text-xs text-slate-500">{t('flippedHint')}</div>
+                    <Icon name="refresh-cw" size={20} className="text-purple-300" />
+                  </div>
+                  <div className="card-face card-back absolute inset-0 glass-2 flex flex-col justify-center gap-3 p-6 cursor-pointer overflow-auto scroll-thin">
+                    <div className="text-xl font-black text-white">{card.word}</div>
+                    <div className="text-purple-200 font-semibold">{card.tr || '—'}</div>
+                    <p className="text-sm text-slate-300">{card.mean || '—'}</p>
+                    {card.ex && <p className="text-sm italic text-slate-400">“{card.ex}”</p>}
+                    <div className="text-xs"><span className="text-slate-500">{t('synonyms')}: </span><span className="text-emerald-300">{(card.syn || []).join(', ') || '—'}</span></div>
+                    <div className="text-xs"><span className="text-slate-500">{t('antonyms')}: </span><span className="text-rose-300">{(card.ant || []).join(', ') || '—'}</span></div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Btn icon="arrow-left" onClick={() => { setFIndex(i => (i - 1 + list.length) % list.length); setFFlipped(false); }}>{t('prev')}</Btn>
+                <Btn variant="primary" icon="refresh-cw" onClick={() => setFFlipped(v => !v)}>{t('flip')}</Btn>
+                <Btn icon="arrow-right" onClick={() => { setFIndex(i => (i + 1) % list.length); setFFlipped(false); }}>{t('next')}</Btn>
+                <Btn variant="soft" icon="shuffle" onClick={() => { setFOrder(shuffle(dict.map(d => d.id))); setFIndex(0); setFFlipped(false); notify(t('ok')); }}>{t('shuffle')}</Btn>
+              </div>
+              <div className="flex justify-center gap-2">
+                <Btn variant="soft" icon="bookmark-plus" onClick={() => { setDict(prev => prev.map(d => d.id === card.id ? { ...d, status:'learning' } : d)); notify(t('ok')); }}>{t('markLearning')}</Btn>
+                <Btn icon="check-check" onClick={() => { setDict(prev => prev.map(d => d.id === card.id ? { ...d, status:'learned' } : d)); notify(t('ok')); setFIndex(i => (i + 1) % list.length); setFFlipped(false); }}>{t('markLearned')}</Btn>
+              </div>
+            </div>;
+          })()}
+        </Panel>}
+
+        {view === 'rewrite' && <div className="grid xl:grid-cols-2 gap-5">
+          <Panel title={t('rewriteTitle')} subtitle={t('rewriteSub')} icon="pen-line" right={currentText && <Btn size="sm" icon="download" onClick={() => { setRSource(currentText); notify(t('exampleLoaded')); }}>{t('fromAnalyzer')}</Btn>}>
+            <div className="space-y-4">
+              <div><label className="lbl">{t('sourceText')}</label><textarea className="inp min-h-[160px]" value={rSource} onChange={e => setRSource(e.target.value)} placeholder={t('textPlaceholder')} />
+                <div className="text-[11px] text-slate-500 mt-1">{words(rSource).length} {t('wordsCount')}</div></div>
+              <div><label className="lbl">{t('yourRetell')}</label><textarea className="inp min-h-[200px]" value={rText} onChange={e => setRText(e.target.value)} placeholder={t('retellPlaceholder')} />
+                <div className="flex flex-wrap justify-between text-[11px] text-slate-500 mt-1"><span>{words(rText).length} {t('wordsCount')}</span><span>{(rText.match(/[.!?]+(?:\s|$)/g) || []).length} {t('sentenceCount')}</span></div></div>
+              <Btn variant="primary" icon={rBusy ? 'loader-circle' : 'wand-sparkles'} disabled={rBusy} onClick={doRetellCheck}>{rBusy ? t('analyzing') : t('checkRetell')}</Btn>
+              <p className="text-[11px] text-slate-500">{t('uniquenessHint')}</p>
+            </div>
+          </Panel>
+          <div className="space-y-5">
+            {!rResult ? <Panel title={t('improvements')} icon="lightbulb"><Empty icon="pen-line" text={t('retellPlaceholder')} /></Panel> : <>
+              <Panel title={t('uniqueScore')} icon="gauge" right={<div className="chip chip-violet">{rResult.wordCount} {t('wordsCount')} · {rResult.sentences} {t('sentenceCount')}</div>}>
+                <div className="flex flex-wrap items-center gap-6">
+                  <Gauge value={rResult.score} label={t('uniqueScore')} />
+                  <div className="flex-1 min-w-[180px] space-y-2">
+                    <div className="glass-2 p-3"><div className="text-xs text-slate-400">{t('copiedParts')}</div>
+                      {rResult.copied.length ? <div className="flex flex-wrap gap-1.5 mt-2">{rResult.copied.map((c, i) => <span key={i} className="chip chip-red">{c}</span>)}</div> : <div className="text-sm text-emerald-300 mt-1">{t('noCopied')}</div>}
+                    </div>
+                    <div className="text-xs text-slate-500">{t('example')}: {rResult.overlap}%</div>
+                  </div>
+                </div>
+              </Panel>
+              <Panel title={t('problems')} icon="triangle-alert">
+                {rResult.problems.length ? <ul className="space-y-2">{rResult.problems.map((p, i) => <li key={i} className="flex gap-2 text-sm text-amber-100/90"><Icon name="circle-alert" size={15} className="text-amber-400 mt-0.5 flex-none" />{p}</li>)}</ul> : <p className="text-sm text-emerald-300">{t('noCopied')}</p>}
+              </Panel>
+              <Panel title={t('improvements')} icon="lightbulb">
+                <ul className="space-y-2">{rResult.tips.map((tip, i) => <li key={i} className="flex gap-2 text-sm text-slate-300"><Icon name="arrow-right" size={15} className="text-purple-300 mt-0.5 flex-none" />{tip}</li>)}</ul>
+              </Panel>
+              <Panel title={t('improvedVariant')} icon="sparkles" right={<div className="flex flex-wrap gap-2">
+                <Btn size="sm" icon="copy" onClick={async () => notify((await copyToClipboard(rResult.improved)) ? t('copiedMsg') : t('error'))}>{t('copyImproved')}</Btn>
+                <Btn size="sm" variant="soft" icon="arrow-left-right" onClick={() => { setRSource(rResult.improved); setRText(''); setRResult(null); notify(t('ok')); }}>{t('useAsSource')}</Btn>
+                <Btn size="sm" variant="primary" icon="clipboard-check" onClick={() => { setQSource(rResult.improved); go('quiz'); }}>{t('quizFromIt')}</Btn>
+              </div>}>
+                <p className="text-sm leading-7 text-slate-200 glass-2 p-4">{rResult.improved}</p>
+              </Panel>
+            </>}
+          </div>
+        </div>}
+
+        {view === 'homework' && <Panel title={t('hwTitle')} subtitle={t('hwSub')} icon="message-circle-question" right={<Btn size="sm" icon="eraser" onClick={() => { setHMessages([]); notify(t('ok')); }}>{t('clearChat')}</Btn>}>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {[['quick1',t('quick1')],['quick2',t('quick2')],['quick3',t('quick3')]].map(([key, label]) => <button key={key} onClick={() => setHInput(label)} className="chip chip-violet hover:bg-purple-400/20 cursor-pointer">{label}</button>)}
+          </div>
+          <div className="glass-2 h-[430px] overflow-y-auto scroll-thin p-4 space-y-4">
+            {!hMessages.length && <Empty icon="message-circle" text={t('emptyChat')} />}
+            {hMessages.map(m => m.role === 'user' ? <div key={m.id} className="flex justify-end"><div className="max-w-[85%] rounded-2xl rounded-br-sm bg-purple-600/30 border border-purple-400/25 px-4 py-3 text-sm whitespace-pre-wrap">{m.text}
+              {m.image && <img src={m.image} alt="attachment" className="mt-2 max-h-44 rounded-lg" />}</div></div> : <div key={m.id} className="flex gap-3 max-w-[92%]">
+              <div className="h-8 w-8 rounded-lg grad flex items-center justify-center flex-none"><Icon name="graduation-cap" size={16} /></div>
+              <div className="flex-1 space-y-2">{m.answer.title && <div className="font-bold text-sm text-purple-200">{m.answer.title}</div>}
+                {m.answer.blocks.map((b, i) => <div key={i} className="glass-2 p-3">
+                  <div className="text-[11px] uppercase tracking-wider text-purple-300 font-bold mb-1.5">{b.label}</div>
+                  <div className="text-sm text-slate-300 whitespace-pre-line leading-relaxed">{b.body}</div>
+                </div>)}</div>
+            </div>)}
+            {hBusy && <div className="flex items-center gap-2 text-sm text-slate-400"><Icon name="loader-circle" size={16} className="pulse-dot" />{t('thinking')}</div>}
+            <div ref={hChatEnd} />
+          </div>
+          <div className="mt-4 space-y-3">
+            {hImage && <div className="flex items-center gap-3 glass-2 p-2"><img src={hImage.dataUrl} alt="preview" className="h-14 rounded-lg" /><span className="text-xs text-slate-400 flex-1 truncate">{hImage.name}</span><Btn size="sm" variant="danger" icon="x" title={t('removeImage')} onClick={() => setHImage(null)} /></div>}
+            <textarea className="inp min-h-[80px]" value={hInput} onChange={e => setHInput(e.target.value)} placeholder={t('hwPlaceholder')} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doHomework(); } }} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="btn btn-ghost btn-sm cursor-pointer"><Icon name="paperclip" size={14} />{t('attachImage')}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => {
+                  const f = e.target.files && e.target.files[0]; e.target.value = '';
+                  if (!f) return;
+                  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { notify(t('imageBadType'), 'error'); return; }
+                  if (f.size > 10 * 1024 * 1024) { notify(t('imageTooBig'), 'error'); return; }
+                  const rd = new FileReader(); rd.onload = () => { setHImage({ name:f.name, dataUrl:rd.result }); notify(t('imageAttached')); }; rd.readAsDataURL(f);
+                }} />
+              </label>
+              <Btn variant="primary" icon={hBusy ? 'loader-circle' : 'send'} disabled={hBusy} onClick={doHomework}>{t('send')}</Btn>
+            </div>
+            <p className="text-[11px] text-slate-500">{t('hwFootnote')}</p>
+          </div>
+        </Panel>}
+
+        {view === 'quiz' && <div className="grid xl:grid-cols-[1fr_2fr] gap-5">
+          <Panel title={t('quizTitle')} subtitle={t('quizSub')} icon="clipboard-check">
+            <div className="space-y-3"><label className="lbl">{t('quizSource')}</label>
+              <textarea className="inp min-h-[220px]" value={qSource} onChange={e => setQSource(e.target.value)} placeholder={t('textPlaceholder')} />
+              <div className="flex flex-wrap gap-2"><Btn variant="primary" icon="sparkles" onClick={doGenerateQuiz}>{t('generate')}</Btn>
+                {currentText && <Btn size="sm" icon="download" onClick={() => { setQSource(currentText); notify(t('exampleLoaded')); }}>{t('fromAnalyzer')}</Btn>}
+                <Btn size="sm" icon="file-text" onClick={() => { setQSource(SAMPLE_TEXT); notify(t('exampleLoaded')); }}>{t('loadExample')}</Btn></div>
+            </div>
+          </Panel>
+          <Panel title={t('noQuiz')} subtitle={qQuestions.length ? qQuestions.length + ' ' + t('question').toLowerCase() : ''} icon="list-checks" right={qQuestions.length > 0 && <div className="flex flex-wrap gap-2">
+            <Btn size="sm" variant="soft" icon="rotate-ccw" onClick={() => { setQChecked(false); setQAnswers({}); }}>{t('tryAgain')}</Btn>
+            <Btn size="sm" icon="refresh-cw" onClick={doGenerateQuiz}>{t('newQuestions')}</Btn>
+          </div>}>
+            {!qQuestions.length ? <Empty icon="clipboard-list" text={t('quizReady')} /> : <div className="space-y-4">
+              {qQuestions.map((q, i) => {
+                const chosen = qAnswers[q.id];
+                const correct = chosen === q.answer;
+                return <div key={q.id} className="glass-2 p-4">
+                  <div className="flex items-start gap-2 mb-3"><span className="chip chip-violet flex-none">{i + 1}</span><span className="text-sm font-semibold leading-relaxed">{q.prompt}</span></div>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    {q.options.map((opt, oi) => {
+                      const isAnswer = qChecked && opt === q.answer;
+                      const isWrong = qChecked && chosen === opt && opt !== q.answer;
+                      return <button key={oi} disabled={qChecked} onClick={() => setQAnswers(prev => ({ ...prev, [q.id]:opt }))}
+                        className={'text-left text-sm rounded-xl px-3 py-2.5 border transition ' + (isAnswer ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-100' : isWrong ? 'border-rose-400/60 bg-rose-500/15 text-rose-100' : chosen === opt ? 'border-purple-400/60 bg-purple-500/15' : 'border-white/10 bg-white/[.025] hover:border-purple-400/40')}>
+                        <span className="font-bold mr-2 text-slate-500">{String.fromCharCode(65 + oi)}.</span>{opt}
+                        {isAnswer && <Icon name="check" size={14} className="inline ml-2 text-emerald-300" />}
+                        {isWrong && <Icon name="x" size={14} className="inline ml-2 text-rose-300" />}
+                      </button>;
+                    })}
+                  </div>
+                  {qChecked && <div className={'mt-3 text-xs leading-relaxed ' + (correct ? 'text-emerald-300' : 'text-amber-200')}>
+                    <strong>{correct ? t('correct') : t('incorrect') + ' · ' + q.answer}.</strong> {t('explanation')}: {q.explanation}
+                    <button className="ml-2 underline cursor-pointer" onClick={() => addWord({ word:q.word, ex:q.explanation, trOverride:q.dictTr || undefined })}>{t('addToDict')}</button>
+                  </div>}
+                </div>;
+              })}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                {qChecked ? <div className="text-lg font-black">{t('scoreOut')}: <span className="grad-text">{qQuestions.filter(q => qAnswers[q.id] === q.answer).length} / {qQuestions.length}</span></div> : <Btn variant="primary" icon="check-check" onClick={doCheckQuiz}>{t('submitAnswers')}</Btn>}
+                {qChecked && <Btn variant="primary" icon="refresh-cw" onClick={() => { setQChecked(false); setQAnswers({}); }}>{t('tryAgain')}</Btn>}
+              </div>
+            </div>}
+          </Panel>
+        </div>}
+      </main>
+      <footer className="max-w-7xl mx-auto px-5 pb-8 text-center text-[11px] text-slate-600">
+        {t('appName')} · {apiKey ? t('aiBadge') : t('demoBadge')} · localStorage · React + Tailwind + Lucide
+      </footer>
+      <Toast toast={toast} t={t} />
+
+      {dEdit && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setDEdit(null)}>
+        <div className="glass w-full max-w-md p-5 space-y-3" onClick={e => e.stopPropagation()}>
+          <h3 className="font-bold text-lg">{t('editTitle')}</h3>
+          {[['word',t('manualWord')],['tr',t('manualTr')],['mean',t('manualMean')]].map(([k, label]) => <div key={k}><label className="lbl">{label}</label><input className="inp" value={dEdit[k] || ''} onChange={e => setDEdit({ ...dEdit, [k]:e.target.value })} /></div>)}
+          <div className="flex gap-2 justify-end pt-2">
+            <Btn onClick={() => setDEdit(null)}>{t('cancel')}</Btn>
+            <Btn variant="primary" icon="check" onClick={() => {
+              const w = dEdit.word.trim(); if (!w) { notify(t('fillWord'), 'warn'); return; }
+              if (dict.some(d => d.id !== dEdit.id && d.word.toLowerCase() === w.toLowerCase())) { notify(t('duplicateWord'), 'warn'); return; }
+              setDict(prev => prev.map(d => d.id === dEdit.id ? { ...d, word:w, tr:dEdit.tr, mean:dEdit.mean } : d));
+              setDEdit(null); notify(t('saved'));
+            }}>{t('saveChanges')}</Btn>
+          </div>
+        </div>
+      </div>}
+
+      {settingsOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setSettingsOpen(false)}>
+        <div className="glass w-full max-w-lg p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center justify-between"><h3 className="font-bold text-lg flex items-center gap-2"><Icon name="settings-2" size={19} />{t('settings')}</h3><Btn size="sm" icon="x" title={t('close')} onClick={() => setSettingsOpen(false)} /></div>
+          <p className="text-xs text-slate-400 leading-relaxed">{t('apiHint')}</p>
+          <div><label className="lbl">{t('apiKeyLabel')}</label><input type="password" className="inp" value={keyDraft} onChange={e => setKeyDraft(e.target.value)} placeholder={t('apiKeyPlaceholder')} autoComplete="off" /></div>
+          <div><label className="lbl">{t('modelLabel')}</label><input className="inp" value={modelDraft} onChange={e => setModelDraft(e.target.value)} placeholder="gemini-2.0-flash" /></div>
+          <div className="rounded-xl border border-amber-400/20 bg-amber-500/10 p-3 text-[11px] text-amber-200/90 flex gap-2"><Icon name="shield-alert" size={15} className="flex-none mt-0.5" />{t('securityNote')}</div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Btn variant="danger" icon="trash-2" onClick={() => { setApiKey(''); setKeyDraft(''); notify(t('keyCleared'), 'info'); }}>{t('clearKey')}</Btn>
+            <Btn variant="primary" icon="save" onClick={() => { setApiKey(keyDraft.trim()); setModel(modelDraft.trim() || 'gemini-2.0-flash'); notify(t('keySaved')); setSettingsOpen(false); }}>{t('saveChanges')}</Btn>
+          </div>
+          <p className="text-[11px] text-slate-500">{apiKey ? t('aiBadge') : t('demoModeMsg')}</p>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
